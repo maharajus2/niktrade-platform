@@ -2,6 +2,11 @@
     background-color: #f1edf8;
 }
 
+.nik-work-app--messenger .nik-messenger-bubble.is-own {
+    --admin-tint: #e0d5f5;
+    --admin-muted: #515a76;
+}
+
 /* Desktop messenger: constrain the shell, then scroll its columns internally. */
 @media (min-width: 761px) {
     .nik-work-app--messenger {

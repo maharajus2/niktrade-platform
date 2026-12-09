@@ -202,5 +202,6 @@
 <script src="{{ asset('js/biz-gate.js') }}?v={{ filemtime(public_path('js/biz-gate.js')) }}" defer></script>
 @vite('resources/js/product-card-images.js')
 @stack('scripts')
+@include('shared.messenger-alerts')
 </body>
 </html>

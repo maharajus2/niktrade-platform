@@ -3,7 +3,7 @@
 namespace App\Filament\Pages;
 
 use App\Models\Conversation;
-use App\Models\Message;
+use App\Models\ConversationParticipant;
 use App\Models\User;
 use App\Services\Messenger\MessengerAccessService;
 use App\Services\Messenger\MessengerService;
@@ -310,6 +310,20 @@ class Messenger extends Page
         }
     }
 
+    public function toggleMute(MessengerService $messenger): void
+    {
+        $user = auth()->user();
+        $conversation = $this->selectedConversation();
+
+        if ($user instanceof User && $conversation instanceof Conversation) {
+            $participant = $conversation->participants()->where('user_id', $user->id)->first();
+            abort_unless($participant, 403);
+            $muted = ! $participant->isMuted();
+            $messenger->setMuted($conversation, $user, $muted);
+            $this->dispatch('messenger-mute-changed', conversationId: $conversation->id, muted: $muted);
+        }
+    }
+
     public function markSelectedRead(): void
     {
         $user = auth()->user();
@@ -384,7 +398,7 @@ class Messenger extends Page
                 });
             })
             ->orderByDesc(
-                \App\Models\ConversationParticipant::query()
+                ConversationParticipant::query()
                     ->select('is_pinned')
                     ->whereColumn('conversation_participants.conversation_id', 'conversations.id')
                     ->where('user_id', $user->id)

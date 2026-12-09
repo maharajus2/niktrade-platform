@@ -615,6 +615,7 @@
 
         <div
             class="nik-messenger-page {{ $selectedConversation ? 'has-selected' : '' }}"
+            data-active-conversation-id="{{ $selectedConversation?->id }}"
             wire:poll.7s
             x-data="{ activeSheet: null, openSheet(sheet) { this.activeSheet = sheet; document.documentElement.classList.add('nik-work-mobile-sheet-open'); }, closeSheet() { this.activeSheet = null; document.documentElement.classList.remove('nik-work-mobile-sheet-open'); } }"
             x-init="$wire.setBrowserTimezone(Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC')"
@@ -697,6 +698,7 @@
                             $lastMessage = $conversation->lastMessage;
                             $title = $conversation->displayTitleFor($user);
                             $isPinned = (bool) $conversation->participants->firstWhere('user_id', $user->id)?->is_pinned;
+                            $isMuted = $conversation->participants->firstWhere('user_id', $user->id)?->isMuted() ?? false;
                         @endphp
                         <button
                             type="button"
@@ -707,6 +709,9 @@
                             <span>
                                 <strong>{{ $isPinned ? 'Закреплено · ' : '' }}{{ $title }}</strong>
                                 <p>{{ $lastMessage?->body ?: ($lastMessage?->attachments?->first()?->original_filename ?? 'Пока нет сообщений') }}</p>
+                                @if ($isMuted)
+                                    <small class="nik-messenger-muted">Без уведомлений</small>
+                                @endif
                             </span>
                             <span class="nik-messenger-meta">
                                 <span>{{ $this->formatMessengerTime($conversation->last_message_at, 'H:i') }}</span>
@@ -737,6 +742,12 @@
                             <small>{{ trans_choice('admin.messenger.participants', $selectedConversation->participants->count()) }} · {{ __('admin.messenger.types.'.$selectedConversation->type) }}</small>
                         </div>
                         <div class="nik-messenger-actions">
+                            @php $ownParticipant = $selectedConversation->participants->firstWhere('user_id', $user->id); @endphp
+                            @if ($ownParticipant)
+                                <button type="button" wire:click="toggleMute" aria-pressed="{{ $ownParticipant->isMuted() ? 'true' : 'false' }}" title="{{ $ownParticipant->isMuted() ? 'Включить всплывающие уведомления из этого чата' : 'Отключить всплывающие уведомления из этого чата' }}">
+                                    <x-work.icon name="bell" /> {{ $ownParticipant->isMuted() ? 'Включить уведомления' : 'Без уведомлений' }}
+                                </button>
+                            @endif
                             <button type="button" wire:click="togglePin" aria-pressed="{{ $selectedConversation->participants->firstWhere('user_id', $user->id)?->is_pinned ? 'true' : 'false' }}"><x-work.icon name="check-circle" /> {{ $selectedConversation->participants->firstWhere('user_id', $user->id)?->is_pinned ? 'Открепить' : 'Закрепить' }}</button>
                             <button type="button" wire:click="archiveSelected"><x-work.icon name="archive" /> Архив</button>
                         </div>

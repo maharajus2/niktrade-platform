@@ -138,5 +138,6 @@
     @yield('content')
 
     @stack('scripts')
+    @include('shared.messenger-alerts')
 </body>
 </html>

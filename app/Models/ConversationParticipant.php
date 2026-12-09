@@ -20,8 +20,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ConversationParticipant extends Model
 {
     public const ROLE_OWNER = 'owner';
+
     public const ROLE_ADMIN = 'admin';
+
     public const ROLE_MEMBER = 'member';
+
     public const ROLE_OBSERVER = 'observer';
 
     public function conversation(): BelongsTo
@@ -37,6 +40,11 @@ class ConversationParticipant extends Model
     public function addedBy(): BelongsTo
     {
         return $this->belongsTo(User::class, 'added_by');
+    }
+
+    public function isMuted(): bool
+    {
+        return $this->muted_until?->isFuture() ?? false;
     }
 
     protected function casts(): array

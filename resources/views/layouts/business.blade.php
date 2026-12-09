@@ -114,5 +114,6 @@
 @endif
 @vite('resources/js/product-card-images.js')
 @stack('scripts')
+@include('shared.messenger-alerts')
 </body>
 </html>

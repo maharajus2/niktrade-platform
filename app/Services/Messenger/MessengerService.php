@@ -8,7 +8,9 @@ use App\Models\Message;
 use App\Models\MessageAttachment;
 use App\Models\User;
 use App\Services\Uploads\UploadStorage;
+use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -143,6 +145,17 @@ class MessengerService
     {
         $participant = $conversation->participants()->where('user_id', $user->id)->firstOrFail();
         $participant->update(['is_pinned' => ! $participant->is_pinned]);
+    }
+
+    public function setMuted(Conversation $conversation, User $user, bool $muted): void
+    {
+        $participant = $conversation->participants()->where('user_id', $user->id)->first();
+
+        if (! $participant) {
+            throw new AuthorizationException;
+        }
+
+        $participant->update(['muted_until' => $muted ? Carbon::create(9999, 12, 31, 0, 0, 0, 'UTC') : null]);
     }
 
     public function archiveForUser(Conversation $conversation, User $user): void

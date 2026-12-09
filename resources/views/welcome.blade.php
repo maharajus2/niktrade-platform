@@ -294,5 +294,6 @@
     </div>
 </div>
 
+@include('shared.messenger-alerts')
 </body>
 </html>

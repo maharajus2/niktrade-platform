@@ -15,6 +15,7 @@ use App\Http\Controllers\CustomerAuthController;
 use App\Http\Controllers\CustomerOrderController;
 use App\Http\Controllers\CustomerPhoneVerificationController;
 use App\Http\Controllers\CustomerTelegramController;
+use App\Http\Controllers\MessengerNotificationController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TelegramBotController;
 use Illuminate\Support\Facades\Route;
@@ -62,6 +63,11 @@ Route::prefix('business')->name('business.')->group(function () {
 });
 
 Route::middleware('auth')->group(function () {
+    Route::get('/messenger/notifications', [MessengerNotificationController::class, 'index'])
+        ->middleware('throttle:60,1')->name('messenger.notifications.index');
+    Route::post('/messenger/conversations/{conversation}/mute', [MessengerNotificationController::class, 'mute'])
+        ->middleware('throttle:30,1')->name('messenger.notifications.mute');
+
     Route::get('/admin/employees/{employee}/documents/{document}/download', EmployeeDocumentDownloadController::class)
         ->name('admin.employee-documents.download');
     Route::get('/admin/messenger/attachments/{attachment}/preview', [MessageAttachmentDownloadController::class, 'preview'])

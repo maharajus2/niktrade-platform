@@ -1,0 +1,51 @@
+.nik-message-alerts, .nik-message-alerts * { box-sizing: border-box; }
+.nik-message-alerts {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 160;
+    display: grid;
+    gap: 12px;
+    width: min(380px, calc(100% - 32px));
+    max-height: calc(100dvh - 40px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    font-family: Manrope, sans-serif;
+}
+.nik-message-alert {
+    position: relative;
+    padding: 16px;
+    border: 1px solid #d6ccec;
+    border-left: 4px solid #5348d8;
+    border-radius: 12px;
+    background: #fff;
+    color: #10172f;
+    box-shadow: 0 8px 30px rgb(13 22 54 / 18%);
+    overflow-wrap: anywhere;
+}
+.nik-message-alert > strong { display: block; padding-right: 36px; font-size: 14px; }
+.nik-message-alert > p { margin: 8px 0; font-size: 14px; white-space: pre-wrap; }
+.nik-message-alert-close, .nik-message-alert-actions > :is(a, button) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.nik-message-alert-close { position: absolute; top: 4px; right: 4px; width: 44px; background: transparent; color: #5b6482; font-size: 22px; }
+.nik-message-alert-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.nik-message-alert-actions > a { padding: 0 14px; background: #5348d8; color: #fff; text-decoration: none; }
+.nik-message-alert-actions > button { padding: 0 10px; background: #f1edf8; color: #362d91; }
+.nik-message-alert-actions > a:hover { background: #4338b8; }
+.nik-message-alert-actions > button:hover, .nik-message-alert-close:hover { background: #e0d5f5; }
+.nik-message-alert :is(a, button):focus-visible { outline: 2px solid #5348d8; outline-offset: 2px; }
+.nik-message-alert button:disabled { opacity: .6; cursor: wait; }
+.nik-message-alert-error { color: #a61c38; font-size: 12px; }
+@media (max-width: 760px) {
+    .nik-message-alerts { right: 16px; bottom: calc(104px + env(safe-area-inset-bottom)); max-height: calc(100dvh - 136px - env(safe-area-inset-bottom)); }
+}

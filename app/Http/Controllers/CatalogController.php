@@ -82,7 +82,7 @@ class CatalogController extends Controller
 
         $brandProducts = $products
             ->filter(fn (Product $product): bool => $product->brand_id !== null && $product->images->isNotEmpty())
-            ->groupBy(fn (Product $product): string => mb_strtolower((string) $product->brand?->name))
+            ->groupBy('brand_id')
             ->map(fn (Collection $items): Collection => $items->take(4)->values());
 
         $homepageBanners = SiteHomepageBanner::query()
@@ -103,6 +103,9 @@ class CatalogController extends Controller
             'products' => $products,
             'heroProduct' => $products->first(fn (Product $product): bool => $product->images->isNotEmpty()),
             'brands' => $brands,
+            'homepageBrands' => $brands->where('homepage_enabled', true)->sortBy([
+                ['homepage_sort_order', 'asc'], ['name', 'asc'], ['id', 'asc'],
+            ])->values(),
             'categories' => $categories,
             'categoryProducts' => $categoryProducts,
             'brandProducts' => $brandProducts,

@@ -28,6 +28,8 @@ class BrandsTable
                 IconColumn::make('is_active')
                     ->label('Активен')
                     ->boolean(),
+                IconColumn::make('homepage_enabled')->label('На главной')->boolean(),
+                TextColumn::make('homepage_sort_order')->label('Порядок на главной')->sortable(),
             ])
             ->filters([
                 //

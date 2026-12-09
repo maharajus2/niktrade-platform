@@ -184,8 +184,6 @@
 .v3-brand { position: relative; display: flex; min-height: 190px; align-items: center; justify-content: space-between; gap: 16px; padding: 28px 34px; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: #fff; }
 .v3-brand:hover { box-shadow: 0 14px 30px rgba(16, 23, 47, .10); }
 .v3-brand h3 { margin: 0 0 6px; font-size: 38px; font-weight: 800; letter-spacing: .01em; }
-.v3-brand.is-hiberg h3 { color: #1f6fe5; }
-.v3-brand.is-arvetera h3 { color: var(--green); }
 .v3-brand p { margin: 0 0 18px; color: var(--muted); font-weight: 600; }
 .v3-brand .more { display: inline-flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 800; }
 .v3-brand img { max-height: 150px; width: auto; filter: drop-shadow(0 12px 14px rgba(16, 23, 47, .18)); }
@@ -290,11 +288,17 @@
 .v3-benefits { background: linear-gradient(180deg, #fff, #f7f7ff); box-shadow: 0 8px 24px rgba(16, 23, 47, .05); }
 .v3-benefit .i { width: 38px; height: 38px; padding: 7px; box-sizing: content-box; border-radius: 12px; background: var(--lav); }
 
-.v3-brand.is-hiberg { border-color: transparent; background: linear-gradient(120deg, #123a8c, #1f6fe5 60%, #5aa2ff); color: #fff; }
-.v3-brand.is-arvetera { border-color: transparent; background: linear-gradient(120deg, #0e5a46, #19926f 60%, #52c9a0); color: #fff; }
-.v3-brand.is-hiberg h3, .v3-brand.is-arvetera h3 { color: #fff; }
-.v3-brand.is-hiberg p, .v3-brand.is-arvetera p { color: rgba(255, 255, 255, .85); }
-.v3-brand.is-hiberg .more, .v3-brand.is-arvetera .more { color: #fff; }
+.v3-brand.is-blue { background: linear-gradient(120deg, #123a8c, #1f6fe5 60%, #5aa2ff); }
+.v3-brand.is-green { background: linear-gradient(120deg, #0e5a46, #19926f 60%, #52c9a0); }
+.v3-brand.is-purple { background: linear-gradient(120deg, #16225a, #5348d8); }
+.v3-brand:is(.is-blue, .is-green, .is-purple) { border-color: transparent; color: #fff; }
+.v3-brand h3, .v3-brand p, .v3-brand .more { color: inherit; }
+.v3-brand-copy { position: relative; z-index: 1; min-width: 0; overflow-wrap: anywhere; }
+.v3-brand .v3-brand-banner { position: absolute; inset: 0; width: 100%; height: 100%; max-height: none; object-fit: cover; filter: none; }
+.v3-brand.has-banner:not(.is-image-only)::after { content: ''; position: absolute; inset: 0; background: rgba(13, 22, 54, .65); }
+.v3-brand.is-image-only { display: block; align-self: start; min-height: 0; padding: 0; border: 0; }
+.v3-brand.is-image-only .v3-brand-banner { position: static; display: block; height: auto; object-fit: contain; }
+.v3-brand:focus-visible { outline: 3px solid var(--primary); outline-offset: 4px; }
 
 .v3-footer .v3-logo { width: fit-content; justify-self: start; align-self: start; }
 

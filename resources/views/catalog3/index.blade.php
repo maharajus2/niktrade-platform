@@ -26,15 +26,18 @@
     $saleProducts = $products->filter(fn (Product $product): bool => $product->discounted_price !== null && (float) $product->discounted_price < (float) $product->price);
     $newProducts = $products->filter(fn (Product $product): bool => (bool) $product->is_new);
 
-    $brandTiles = collect(['hiberg' => 'HIBERG', 'arvetera' => 'ARVETERA'])->map(function (string $label, string $key) use ($brands, $brandProducts, $imageUrl) {
-        $brand = $brands->first(fn ($item) => str_contains(mb_strtolower($item->name), $key));
-        $photo = $brandProducts->get($key)?->first()?->images?->first()?->file_path;
+    $brandTiles = ($homepageBrands ?? collect())->map(function ($brand) use ($brandProducts, $imageUrl) {
+        $photo = $brandProducts->get($brand->id)?->first()?->images?->first()?->file_path;
 
         return [
-            'key' => $key,
-            'label' => $brand?->name ?: $label,
-            'tagline' => $key === 'hiberg' ? 'Качество на каждый день' : 'Доступно и эффективно',
-            'url' => $brand ? route('catalog.index', ['brand' => $brand->id]) : route('catalog.index'),
+            'theme' => in_array($brand->homepage_theme, ['blue', 'green', 'purple'], true) ? $brand->homepage_theme : 'blue',
+            'label' => $brand->homepage_title ?: $brand->name,
+            'name' => $brand->name,
+            'tagline' => $brand->homepage_description,
+            'button' => $brand->homepage_button_label ?: 'Смотреть товары',
+            'show_text' => $brand->homepage_show_text || ! $brand->homepage_image_path,
+            'url' => $brand->homepage_url ?: route('catalog.index', ['brand' => $brand->id]),
+            'banner' => $brand->homepage_image_path ? $imageUrl($brand->homepage_image_path) : null,
             'image' => $photo ? $imageUrl($photo) : null,
         ];
     })->values();
@@ -130,23 +133,30 @@
             </div>
         </section>
 
+        @if ($brandTiles->isNotEmpty())
         <section class="v3-section" id="brands" aria-label="Бренды">
             <div class="v3-head"><h2>Наши бренды</h2></div>
             <div class="v3-brands">
                 @foreach ($brandTiles as $brandTile)
-                    <a class="v3-brand is-{{ $brandTile['key'] }}" href="{{ $brandTile['url'] }}">
-                        <div>
+                    <a class="v3-brand is-{{ $brandTile['theme'] }} {{ $brandTile['banner'] ? 'has-banner' : '' }} {{ ! $brandTile['show_text'] ? 'is-image-only' : '' }}" href="{{ $brandTile['url'] }}" aria-label="{{ $brandTile['name'] }} — {{ $brandTile['button'] }}">
+                        @if ($brandTile['banner'])
+                            <img class="v3-brand-banner" src="{{ $brandTile['banner'] }}" alt="" loading="lazy">
+                        @endif
+                        @if ($brandTile['show_text'])
+                        <div class="v3-brand-copy">
                             <h3>{{ $brandTile['label'] }}</h3>
-                            <p>{{ $brandTile['tagline'] }}</p>
-                            <span class="more">Смотреть товары {!! $icon('arrow') !!}</span>
+                            @if ($brandTile['tagline'])<p>{{ $brandTile['tagline'] }}</p>@endif
+                            <span class="more">{{ $brandTile['button'] }} {!! $icon('arrow') !!}</span>
                         </div>
-                        @if ($brandTile['image'])
+                        @if (! $brandTile['banner'] && $brandTile['image'])
                             <img src="{{ $brandTile['image'] }}" alt="" loading="lazy">
+                        @endif
                         @endif
                     </a>
                 @endforeach
             </div>
         </section>
+        @endif
 
         @if ($businessEnabled)
         <section class="v3-section" id="business">

@@ -25,6 +25,7 @@ Route::get('/', function () {
 
 Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
+Route::get('/catalog/categories', [CatalogController::class, 'categories'])->name('catalog.categories');
 // Старый адрес пробной страницы: ведём на новую главную магазина.
 Route::get('/catalog2', fn () => redirect()->route('catalog.preview3'))->name('catalog.preview');
 Route::get('/catalog3', [CatalogController::class, 'catalog3'])->name('catalog.preview3');

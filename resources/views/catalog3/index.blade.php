@@ -26,14 +26,6 @@
     $saleProducts = $products->filter(fn (Product $product): bool => $product->discounted_price !== null && (float) $product->discounted_price < (float) $product->price);
     $newProducts = $products->filter(fn (Product $product): bool => (bool) $product->is_new);
 
-    $categoryImage = function ($category): ?string {
-        $path = filled($category->image_path) && Storage::disk('public')->exists($category->image_path) ? $category->image_path : null;
-
-        return $path ? Storage::disk('public')->url($path) : null;
-    };
-
-    $categoryTiles = $categories->take(7);
-
     $brandTiles = collect(['hiberg' => 'HIBERG', 'arvetera' => 'ARVETERA'])->map(function (string $label, string $key) use ($brands, $brandProducts, $imageUrl) {
         $brand = $brands->first(fn ($item) => str_contains(mb_strtolower($item->name), $key));
         $photo = $brandProducts->get($key)?->first()?->images?->first()?->file_path;
@@ -102,17 +94,20 @@
             </div>
         </section>
 
-        <section class="v3-cats" aria-label="Категории" id="categories">
-            @foreach ($categoryTiles as $category)
-                @php $categoryPhoto = $categoryImage($category); @endphp
-                <a class="v3-cat{{ $categoryPhoto ? ' has-img' : '' }}" href="{{ route('catalog.index', ['category' => $category->id]) }}">
-                    @if ($categoryPhoto)
-                        <img src="{{ $categoryPhoto }}" alt="" loading="lazy">
-                    @endif
-                    <span>{{ $category->name }}</span>
-                </a>
-            @endforeach
-            <a class="v3-cat is-all" href="{{ route('catalog.index') }}">{!! $icon('grid') !!}<span>Все категории</span></a>
+        <section class="v3-category-section" aria-label="Категории" id="categories">
+            <div class="v3-head">
+                <h2>Категории</h2>
+                <div class="v3-category-actions">
+                    <button type="button" class="v3-category-scroll" data-category-scroll="-1" aria-controls="category-tiles" aria-label="Предыдущие категории">{!! $icon('arrow') !!}</button>
+                    <button type="button" class="v3-category-scroll" data-category-scroll="1" aria-controls="category-tiles" aria-label="Следующие категории">{!! $icon('arrow') !!}</button>
+                    <a href="{{ route('catalog.categories') }}">Все категории</a>
+                </div>
+            </div>
+            <div class="v3-cats" id="category-tiles" tabindex="0" aria-label="Список категорий, прокрутите для просмотра всех">
+                @foreach ($categories as $category)
+                    @include('shop.partials.category-card', ['category' => $category])
+                @endforeach
+            </div>
         </section>
 
         <section class="v3-benefits" aria-label="Преимущества">

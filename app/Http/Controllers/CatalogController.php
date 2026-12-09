@@ -3,8 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Brand;
-use App\Models\Category;
 use App\Models\CartItem;
+use App\Models\Category;
 use App\Models\Product;
 use App\Models\SiteHomepageBanner;
 use App\Services\Search\ProductSearchService;
@@ -114,6 +114,13 @@ class CatalogController extends Controller
     public function catalog3(Request $request): View
     {
         return view('catalog3.index', $this->homeData($request));
+    }
+
+    public function categories(): View
+    {
+        return view('catalog.categories', [
+            'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(),
+        ]);
     }
 
     private function withExistingCatalogImages(Collection $products): Collection

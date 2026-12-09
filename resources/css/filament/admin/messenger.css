@@ -1,0 +1,60 @@
+/* Desktop messenger: constrain the shell, then scroll its columns internally. */
+@media (min-width: 761px) {
+    .nik-work-app--messenger {
+        height: 100dvh;
+    }
+
+    .nik-work-app--messenger .nik-work-shell,
+    .nik-work-app--messenger .nik-work-layout {
+        height: 100%;
+        min-height: 0;
+    }
+
+    .nik-work-app--messenger .nik-work-main {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+    }
+
+    .nik-work-app--messenger .nik-work-header,
+    .nik-work-app--messenger .nik-messenger-chat-head,
+    .nik-work-app--messenger .nik-messenger-composer,
+    .nik-work-app--messenger .nik-messenger-bubble {
+        flex-shrink: 0;
+    }
+
+    .nik-work-app--messenger .nik-messenger-page {
+        flex: 1;
+        min-height: 0;
+        grid-template-rows: minmax(0, 1fr);
+    }
+
+    .nik-work-app--messenger .nik-messenger-panel,
+    .nik-work-app--messenger .nik-messenger-empty {
+        min-height: 0;
+    }
+
+    .nik-work-app--messenger .nik-messenger-empty {
+        flex: 1;
+    }
+
+    .nik-work-app--messenger .nik-messenger-messages,
+    .nik-work-app--messenger .nik-messenger-conversations {
+        flex: 1;
+        min-height: 0;
+        overscroll-behavior-y: contain;
+    }
+
+    .nik-work-app--messenger .nik-messenger-conversations {
+        align-content: start;
+    }
+
+    .nik-work-app--messenger .nik-messenger-info,
+    .nik-work-app--messenger .nik-messenger-list-head,
+    .nik-work-app--messenger .nik-messenger-form {
+        min-height: 0;
+        overflow-y: auto;
+        overscroll-behavior-y: contain;
+    }
+}

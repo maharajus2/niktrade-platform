@@ -12,6 +12,8 @@
         });
     }
 
+    if (document.body.dataset.salesEnabled === '0') return;
+
     const cfg = window.V3_CART || {};
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content || '';
     const dock = document.getElementById('v3Dock');
@@ -611,6 +613,10 @@
         box.querySelectorAll('.v3-sg-item').forEach((row) => {
             const slot = row.querySelector('.v3-sg-buy');
             if (!slot) return;
+            if (document.body.dataset.salesEnabled === '0') {
+                slot.innerHTML = '<a class="v3-sg-details" href="' + esc(row.querySelector('.v3-sg-link').href) + '">Подробнее</a>';
+                return;
+            }
             const line = cart.find((c) => String(c.product_id) === row.dataset.productId);
             const inStock = row.dataset.inStock === '1';
             row.dataset.itemId = line ? line.id : '';

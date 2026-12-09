@@ -31,18 +31,20 @@ Route::get('/catalog/categories', [CatalogController::class, 'categories'])->nam
 Route::get('/catalog2', fn () => redirect()->route('catalog.preview3'))->name('catalog.preview');
 Route::get('/catalog3', [CatalogController::class, 'catalog3'])->name('catalog.preview3');
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])->name('catalog.show');
-Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-Route::get('/cart/state', [CartController::class, 'state'])->name('cart.state');
-Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
-Route::patch('/cart/items/{cartItem}', [CartController::class, 'updateItem'])->name('cart.items.update');
-Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroyItem'])->name('cart.items.destroy');
-Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
-Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
+Route::middleware('storefront.feature:sales')->group(function () {
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::get('/cart/state', [CartController::class, 'state'])->name('cart.state');
+    Route::post('/cart/add/{product}', [CartController::class, 'add'])->name('cart.add');
+    Route::patch('/cart/items/{cartItem}', [CartController::class, 'updateItem'])->name('cart.items.update');
+    Route::delete('/cart/items/{cartItem}', [CartController::class, 'destroyItem'])->name('cart.items.destroy');
+    Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+    Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+    Route::get('/checkout/success/{order}', [CheckoutController::class, 'success'])->name('checkout.success');
+});
 Route::post('/telegram/webhook', [TelegramBotController::class, 'webhook'])->name('telegram.webhook');
 Route::get('/logout', fn () => redirect()->route('catalog.index'));
 
-Route::prefix('business')->name('business.')->group(function () {
+Route::prefix('business')->name('business.')->middleware('storefront.feature:business')->group(function () {
     Route::get('/', [BusinessAuthController::class, 'home'])->name('home');
     Route::post('/login', [BusinessAuthController::class, 'login'])->middleware('throttle:5,1')->name('login');
     Route::post('/register', [BusinessAuthController::class, 'register'])->middleware('throttle:10,1')->name('register');
@@ -51,11 +53,13 @@ Route::prefix('business')->name('business.')->group(function () {
         Route::get('/account', [BusinessAuthController::class, 'account'])->name('account');
         Route::get('/catalog', [BusinessCatalogController::class, 'index'])->name('catalog');
         Route::get('/catalog/{product}', [BusinessCatalogController::class, 'show'])->name('product');
-        Route::get('/cart', [BusinessCartController::class, 'index'])->name('cart');
-        Route::post('/cart/items', [BusinessCartController::class, 'add'])->name('cart.add');
-        Route::patch('/cart/items/{product}', [BusinessCartController::class, 'update'])->name('cart.update');
-        Route::delete('/cart/items/{product}', [BusinessCartController::class, 'remove'])->name('cart.remove');
-        Route::post('/requests', [BusinessRequestController::class, 'store'])->name('requests.store');
+        Route::middleware('storefront.feature:sales')->group(function () {
+            Route::get('/cart', [BusinessCartController::class, 'index'])->name('cart');
+            Route::post('/cart/items', [BusinessCartController::class, 'add'])->name('cart.add');
+            Route::patch('/cart/items/{product}', [BusinessCartController::class, 'update'])->name('cart.update');
+            Route::delete('/cart/items/{product}', [BusinessCartController::class, 'remove'])->name('cart.remove');
+            Route::post('/requests', [BusinessRequestController::class, 'store'])->name('requests.store');
+        });
         Route::get('/requests', [BusinessRequestController::class, 'index'])->name('requests.index');
         Route::get('/requests/{number}', [BusinessRequestController::class, 'show'])->name('requests.show');
         Route::get('/requests/{number}/invoice', [BusinessRequestController::class, 'invoice'])->name('requests.invoice');

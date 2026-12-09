@@ -189,6 +189,7 @@
                         <div class="nik-product-alert">{{ session('success') }}</div>
                     @endif
 
+                    @if ($salesEnabled)
                     <div class="nik-product-actions biz-actions" data-biz-item data-product-id="{{ $product->id }}" data-qty="{{ $bizProductQty }}" data-add-url="{{ route('business.cart.add') }}" data-update-url="{{ route('business.cart.update', $product->id) }}">
                         @if ($canOrder)
                             <div class="v3-qty is-large" role="group" aria-label="Количество в заявке" data-biz-qty @if ($bizProductQty < 1) hidden @endif>
@@ -212,6 +213,7 @@
                     </div>
                     <p class="biz-min-hint">Минимальная сумма заявки — от 5&nbsp;000&nbsp;₽. Счёт выставит ваш менеджер.</p>
 
+                    @endif
                     <div class="nik-product-specs" aria-label="Ключевые характеристики">
                         @if ($productVolume)
                             <div class="nik-product-spec">

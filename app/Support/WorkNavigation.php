@@ -4,6 +4,7 @@ namespace App\Support;
 
 use App\Filament\Pages\Messenger;
 use App\Filament\Pages\MyCalendar;
+use App\Filament\Pages\ShopSettings;
 use App\Filament\Pages\Tasks;
 use App\Filament\Pages\Workplace;
 use App\Filament\Resources\AdminUsers\UserResource;
@@ -67,6 +68,7 @@ class WorkNavigation
                 self::resourceItem('departments', 'Отделы', 'building', DepartmentResource::class, $active),
             ],
             'Управление сайтом' => [
+                self::pageItem('shop_settings', 'Настройки магазина', 'grid', ShopSettings::class, $active),
                 self::resourceItem('site_homepage_banners', 'Баннеры главной', 'grid', SiteHomepageBannerResource::class, $active),
             ],
         ]);

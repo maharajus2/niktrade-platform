@@ -22,7 +22,7 @@
     <link rel="stylesheet" href="{{ asset('css/biz-gate.css') }}?v={{ filemtime(public_path('css/biz-gate.css')) }}">
     @stack('styles')
 </head>
-<body class="v3 @yield('body_class')">
+<body class="v3 {{ $salesEnabled ? '' : 'is-browse-only' }} @yield('body_class')" data-sales-enabled="{{ $salesEnabled ? '1' : '0' }}">
 
 <header>
     <div class="v3-top">
@@ -41,6 +41,7 @@
 
             <a class="v3-tool is-stack is-user" href="{{ $accountUrl }}">{!! $icon('user') !!}<span>{{ $accountLabel }}</span></a>
 
+            @if ($salesEnabled)
             <a class="v3-cart" href="{{ route('cart.index') }}" aria-label="Корзина">
                 <span class="v3-cart-ico">
                     {!! $icon('cart') !!}
@@ -48,6 +49,7 @@
                 </span>
                 <span class="total {{ $cartQuantity > 0 ? '' : 'is-empty' }}">{{ $cartQuantity > 0 ? $formatPrice($cartTotal) : 'Корзина' }}</span>
             </a>
+            @endif
         </div>
     </div>
 
@@ -64,7 +66,9 @@
                 @if ($shopHasNew)
                     <a class="v3-nav-link" href="{{ $shopHomeUrl }}#products">{!! $icon('star') !!} Новинки</a>
                 @endif
-                <a class="v3-nav-link" href="{{ route('business.home') }}" data-biz-link>{!! $icon('briefcase') !!} Для бизнеса (B2B)</a>
+                @if ($businessEnabled)
+                    <a class="v3-nav-link" href="{{ route('business.home') }}" data-biz-link>{!! $icon('briefcase') !!} Для бизнеса (B2B)</a>
+                @endif
                 <a class="v3-nav-link" href="{{ $shopHomeUrl }}#brands">{!! $icon('tag') !!} Бренды</a>
                 <a class="v3-nav-link" href="#footer">Доставка и оплата</a>
                 <a class="v3-nav-link" href="#footer">Контакты</a>
@@ -89,7 +93,7 @@
             <div class="v3-mega-col">
                 <h3>Направления</h3>
                 <a href="{{ route('catalog.index', ['direction' => 'home']) }}">Для дома</a>
-                <a href="{{ route('catalog.index', ['direction' => 'professional']) }}">Для бизнеса</a>
+                <a href="{{ route('catalog.index', ['direction' => 'professional']) }}">Профессиональная химия</a>
                 <a class="v3-mega-all" href="{{ route('catalog.index') }}">Весь каталог →</a>
             </div>
         </div>
@@ -120,7 +124,7 @@
 
 <footer class="v3-footer" id="footer">
     <div class="v3-container">
-        <div class="v3-footer-grid">
+        <div class="v3-footer-grid{{ $businessEnabled ? '' : ' is-portal-disabled' }}">
             <div>
                 <a class="v3-logo" href="{{ $shopHomeUrl }}" aria-label="НИКТРЕЙД, главная"><img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД"></a>
                 <span class="v3-phone">8 (800) 555-35-35</span>
@@ -134,19 +138,22 @@
             </div>
             <div>
                 <strong class="t">Покупателям</strong>
-                <a href="{{ route('cart.index') }}">Корзина</a>
+                @if ($salesEnabled)<a href="{{ route('cart.index') }}">Корзина</a>@endif
                 <a href="{{ $accountUrl }}">{{ Auth::guard('customer')->check() ? 'Личный кабинет' : 'Вход и регистрация' }}</a>
             </div>
+            @if ($businessEnabled)
             <div>
                 <strong class="t">Бизнесу</strong>
                 <a href="{{ route('business.home') }}" data-biz-link>Портал для бизнеса</a>
                 <a href="{{ route('catalog.index', ['direction' => 'professional']) }}">Профессиональная химия</a>
             </div>
+            @endif
         </div>
         <div class="v3-copy">© {{ date('Y') }} НИКТРЕЙД. Все права защищены.</div>
     </div>
 </footer>
 
+@if ($salesEnabled)
 <aside class="v3-dock" id="v3Dock" aria-label="Мини-корзина" hidden>
     <button class="v3-dock-handle" type="button" data-v3-dock-expand aria-expanded="false" aria-label="Показать состав корзины"></button>
     <div class="v3-dock-in">
@@ -175,7 +182,9 @@
         <span class="v3-dock-mini-arrow" aria-hidden="true"></span>
     </div>
 </aside>
+@endif
 
+@if ($businessEnabled)
 <div class="biz-gate" id="bizGate" role="dialog" aria-modal="true" aria-labelledby="bizGateTitle" hidden>
     <div class="biz-gate-box">
         <span class="biz-gate-eyebrow">Портал для бизнеса</span>
@@ -188,6 +197,8 @@
     </div>
 </div>
 
+@endif
+@if ($salesEnabled)
 <script>
     window.V3_CART = {
         updateUrl: @json(route('cart.items.update', '__ID__')),
@@ -198,8 +209,9 @@
         initialItems: @json($dockItems),
     };
 </script>
+@endif
 <script src="{{ asset('js/home-v3.js') }}?v={{ filemtime(public_path('js/home-v3.js')) }}" defer></script>
-<script src="{{ asset('js/biz-gate.js') }}?v={{ filemtime(public_path('js/biz-gate.js')) }}" defer></script>
+@if ($businessEnabled)<script src="{{ asset('js/biz-gate.js') }}?v={{ filemtime(public_path('js/biz-gate.js')) }}" defer></script>@endif
 @vite('resources/js/product-card-images.js')
 @stack('scripts')
 @include('shared.messenger-alerts')

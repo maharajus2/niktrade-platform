@@ -18,7 +18,7 @@
     $outOfStock = $product->availability_status === 'out_of_stock';
     $inCart = (int) ($cartProductItems->get($product->id)?->quantity ?? 0);
 @endphp
-<article class="v3-card" id="v3-product-{{ $product->id }}" data-v3-card data-product-id="{{ $product->id }}" data-item-id="{{ $cartProductItems->get($product->id)?->id }}" data-qty="{{ $inCart }}" data-add-url="{{ route('cart.add', $product->slug ?: $product->id) }}">
+<article class="v3-card" id="v3-product-{{ $product->id }}" @if ($salesEnabled) data-v3-card data-product-id="{{ $product->id }}" data-item-id="{{ $cartProductItems->get($product->id)?->id }}" data-qty="{{ $inCart }}" data-add-url="{{ route('cart.add', $product->slug ?: $product->id) }}" @endif>
     @if ($hasSale)
         <span class="v3-badge is-sale">Акция</span>
     @elseif ($product->is_new)
@@ -39,11 +39,12 @@
         @if ($product->article) · арт. {{ $product->article }}@endif
     </div>
     <div class="v3-stock {{ $outOfStock ? 'is-wait' : 'is-in' }}">{{ $outOfStock ? 'Скоро появится' : 'В наличии' }}</div>
-    <div class="v3-card-buy">
+    <div class="v3-card-buy{{ $salesEnabled ? '' : ' is-browse' }}">
         <div class="v3-price">
             {{ $formatPrice($price) }}
             @if ($hasSale)<del>{{ $formatPrice($product->price) }}</del>@endif
         </div>
+        @if ($salesEnabled)
         <div class="v3-buy-slot">
             <div class="v3-qty" role="group" aria-label="Количество в корзине" @if ($inCart < 1 || $outOfStock) hidden @endif>
                 <button class="v3-qty-btn" type="button" data-v3-dec aria-label="Уменьшить количество">−</button>
@@ -57,5 +58,8 @@
                 </button>
             </form>
         </div>
+        @else
+            <a class="v3-details" href="{{ $productUrl($product) }}">Подробнее</a>
+        @endif
     </div>
 </article>

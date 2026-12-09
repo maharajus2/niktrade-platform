@@ -78,7 +78,7 @@
                 @endif
             </div>
 
-            <div class="v3-tiles">
+            <div class="v3-tiles{{ $businessEnabled ? '' : ' is-portal-disabled' }}">
                 <a class="v3-tile is-violet" href="#brands">
                     <span class="v3-tile-ico">{!! $icon('tag') !!}</span>
                     <span><strong>Наши бренды</strong><span class="sub">HIBERG и ARVETERA {!! $icon('arrow') !!}</span></span>
@@ -87,10 +87,12 @@
                     <span class="v3-tile-ico">{!! $icon('box') !!}</span>
                     <span><strong>Доставка по России</strong><span class="sub">Условия и сроки {!! $icon('arrow') !!}</span></span>
                 </a>
+                @if ($businessEnabled)
                 <a class="v3-tile is-mint" href="{{ route('business.home') }}" data-biz-link>
                     <span class="v3-tile-ico">{!! $icon('building') !!}</span>
                     <span><strong>Для бизнеса (B2B)</strong><span class="sub">Оптовые поставки {!! $icon('arrow') !!}</span></span>
                 </a>
+                @endif
             </div>
         </section>
 
@@ -146,6 +148,7 @@
             </div>
         </section>
 
+        @if ($businessEnabled)
         <section class="v3-section" id="business">
             <div class="v3-b2b">
                 <div>
@@ -156,4 +159,5 @@
                 <a class="v3-btn" href="{{ route('business.home') }}" data-biz-link>Перейти в портал {!! $icon('arrow') !!}</a>
             </div>
         </section>
+        @endif
 @endsection

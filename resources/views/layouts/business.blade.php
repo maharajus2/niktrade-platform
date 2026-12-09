@@ -18,7 +18,7 @@
     <link rel="stylesheet" href="{{ asset('css/business.css') }}?v={{ filemtime(public_path('css/business.css')) }}">
     @stack('styles')
 </head>
-<body class="v3 biz @yield('body_class')">
+<body class="v3 biz {{ $salesEnabled ? '' : 'is-browse-only' }} @yield('body_class')" data-sales-enabled="{{ $salesEnabled ? '1' : '0' }}">
 
 <header>
     <div class="v3-top">
@@ -33,7 +33,7 @@
 
             @if ($contractor)
                 <a class="v3-tool is-stack is-user" href="{{ route('business.account') }}">{!! $icon('user') !!}<span>{{ \Illuminate\Support\Str::limit($contractor->company_name, 22) }}</span></a>
-                <a class="v3-tool is-stack biz-cart-link" href="{{ route('business.cart') }}" aria-label="Заявка">{!! $icon('cart') !!}<span>Заявка</span><b class="biz-cart-badge" data-biz-cart-count @if (($bizCartCount ?? 0) < 1) hidden @endif>{{ $bizCartCount ?? 0 }}</b></a>
+                @if ($salesEnabled)<a class="v3-tool is-stack biz-cart-link" href="{{ route('business.cart') }}" aria-label="Заявка">{!! $icon('cart') !!}<span>Заявка</span><b class="biz-cart-badge" data-biz-cart-count @if (($bizCartCount ?? 0) < 1) hidden @endif>{{ $bizCartCount ?? 0 }}</b></a>@endif
             @else
                 <a class="v3-tool is-stack is-user" href="{{ route('business.home') }}#auth">{!! $icon('user') !!}<span>Войти</span></a>
             @endif
@@ -99,7 +99,7 @@
     </div>
 </footer>
 
-@if ($contractor)
+@if ($contractor && $salesEnabled)
     @php $bizMissing = max(0, (float) config('business.min_request_amount', 5000) - (float) ($bizCartTotal ?? 0)); @endphp
     @unless (request()->routeIs('business.cart'))
         <div class="biz-bar" data-biz-bar @if (($bizCartCount ?? 0) < 1) hidden @endif>

@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Services\Search\ProductSearchService;
+use App\Services\StorefrontFeatures;
 use App\Support\ProductName;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class SearchController extends Controller
 {
-    public function suggest(Request $request, ProductSearchService $search): JsonResponse
+    public function suggest(Request $request, ProductSearchService $search, StorefrontFeatures $features): JsonResponse
     {
         $query = trim(mb_substr($request->string('q')->toString(), 0, 80));
 
@@ -23,11 +24,11 @@ class SearchController extends Controller
         return response()->json([
             'items' => array_map(fn (array $p): array => [
                 'id' => $p['id'],
-                'add_url' => route('cart.add', $p['slug']),
+                'add_url' => $features->salesEnabled() ? route('cart.add', $p['slug']) : null,
                 'name' => ProductName::withoutBrand($p['name'], $p['brand'], $p['direction'] ?? null),
                 'brand' => $p['brand'],
                 'direction' => ProductName::directionLabel($p['direction'] ?? null),
-                'price' => number_format($p['price'], 0, ',', ' ') . ' ₽',
+                'price' => number_format($p['price'], 0, ',', ' ').' ₽',
                 'image' => $p['image'] ? Storage::disk('public')->url($p['image']) : null,
                 'url' => route('catalog.show', $p['slug']),
                 'in_stock' => $p['in_stock'],

@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Http\Controllers\LivewireFileUploadController;
 use App\Models\Order;
 use App\Observers\OrderObserver;
+use App\Services\StorefrontFeatures;
 use App\Services\Uploads\UploadStorage;
 use App\View\Composers\BusinessLayoutComposer;
 use App\View\Composers\ShopLayoutComposer;
@@ -23,6 +24,7 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->bind(FileUploadController::class, LivewireFileUploadController::class);
+        $this->app->scoped(StorefrontFeatures::class);
     }
 
     /**
@@ -39,5 +41,9 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.shop', ShopLayoutComposer::class);
         View::composer('layouts.business', BusinessLayoutComposer::class);
+        View::composer(['layouts.*', 'catalog3.*', 'catalog.*', 'business.*', 'shop.partials.product-card'], function ($view): void {
+            $features = app(StorefrontFeatures::class);
+            $view->with(['salesEnabled' => $features->salesEnabled(), 'businessEnabled' => $features->businessEnabled()]);
+        });
     }
 }

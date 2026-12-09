@@ -181,6 +181,7 @@
                         <div class="nik-product-alert">{{ session('success') }}</div>
                     @endif
 
+                    @if ($salesEnabled)
                     <div class="nik-product-actions" data-v3-card data-product-id="{{ $product->id }}" data-item-id="{{ $cartProductItem?->id }}" data-qty="{{ $cartProductQuantity }}" data-add-url="{{ route('cart.add', $product->slug ?: $product->id) }}">
                         @if ($canAddToCart)
                             <div class="v3-qty is-large" role="group" aria-label="Количество товара в корзине" @if ($cartProductQuantity < 1) hidden @endif>
@@ -201,6 +202,7 @@
 
                         <a class="nik-product-cart-link" href="{{ route('cart.index') }}" data-v3-cart-link @if ($cartProductQuantity < 1) hidden @endif>Перейти в корзину</a>
                     </div>
+                    @endif
 
                     <div class="nik-product-specs" aria-label="Ключевые характеристики">
                         @if ($productVolume)

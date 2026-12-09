@@ -47,7 +47,7 @@
 
         <div class="biz-account-actions">
             <a class="biz-btn" href="{{ route('business.catalog') }}">Открыть каталог</a>
-            <a class="biz-btn is-ghost" href="{{ route('business.cart') }}">Текущая заявка@if (($bizCartCount ?? 0) > 0) ({{ $bizCartCount }})@endif</a>
+            @if ($salesEnabled)<a class="biz-btn is-ghost" href="{{ route('business.cart') }}">Текущая заявка@if (($bizCartCount ?? 0) > 0) ({{ $bizCartCount }})@endif</a>@endif
             <a class="biz-btn is-ghost" href="{{ route('business.requests.index') }}">Мои заявки</a>
         </div>
     </section>

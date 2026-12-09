@@ -1,7 +1,7 @@
 @php
     $cartQuantity = 0;
 
-    if (request()->hasSession()) {
+    if ($salesEnabled && request()->hasSession()) {
         $cartQuantity = (int) \App\Models\CartItem::query()
             ->whereHas('cart', fn ($query) => $query
                 ->where('session_id', request()->session()->getId())
@@ -130,7 +130,7 @@
                     <a class="public-header__link" href="{{ route('customer.register') }}">Регистрация</a>
                 @endif
 
-                <a class="public-header__cart" href="{{ route('cart.index') }}">🛒 Корзина ({{ $cartQuantity }})</a>
+                @if ($salesEnabled)<a class="public-header__cart" href="{{ route('cart.index') }}">🛒 Корзина ({{ $cartQuantity }})</a>@endif
             </nav>
         </div>
     </header>

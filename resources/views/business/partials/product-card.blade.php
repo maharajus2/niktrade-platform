@@ -29,7 +29,7 @@
         @if ($product->article) · арт. {{ $product->article }}@endif
     </div>
     <div class="v3-stock {{ $outOfStock ? 'is-wait' : 'is-in' }}">{{ $outOfStock ? 'Скоро появится' : 'В наличии' }}</div>
-    <div class="v3-card-buy biz-card-buy">
+    <div class="v3-card-buy biz-card-buy{{ $salesEnabled ? '' : ' is-browse' }}">
         <div class="biz-card-pricebox">
             @if ($pricing['price'] !== null)
                 <div class="v3-price biz-price">
@@ -41,6 +41,7 @@
                 <div class="biz-price-label">Цена по запросу</div>
             @endif
         </div>
+        @if ($salesEnabled)
         <div class="v3-buy-slot biz-buy-slot">
             @if ($canOrder)
                 <div class="v3-qty" role="group" aria-label="Количество в заявке" data-biz-qty @if ($inRequest < 1) hidden @endif>
@@ -55,5 +56,8 @@
                 </form>
             @endif
         </div>
+        @else
+            <a class="v3-details" href="{{ $productUrl }}">Подробнее</a>
+        @endif
     </div>
 </article>

@@ -31,6 +31,7 @@
         && ! in_array($routeName, $customRoutes, true);
 
     $active = match (true) {
+        $routeName === 'filament.admin.pages.shop-settings' => 'shop_settings',
         Str::contains($routeName, '.resources.products.') => 'products',
         Str::contains($routeName, '.resources.categories.') => 'categories',
         Str::contains($routeName, '.resources.brands.') => 'brands',

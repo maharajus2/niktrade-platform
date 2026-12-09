@@ -30,6 +30,7 @@
     </div>
     <div class="v3-stock {{ $outOfStock ? 'is-wait' : 'is-in' }}">{{ $outOfStock ? 'Скоро появится' : 'В наличии' }}</div>
     <div class="v3-card-buy biz-card-buy{{ $salesEnabled ? '' : ' is-browse' }}">
+        @if ($salesEnabled)
         <div class="biz-card-pricebox">
             @if ($pricing['price'] !== null)
                 <div class="v3-price biz-price">
@@ -41,6 +42,7 @@
                 <div class="biz-price-label">Цена по запросу</div>
             @endif
         </div>
+        @endif
         @if ($salesEnabled)
         <div class="v3-buy-slot biz-buy-slot">
             @if ($canOrder)

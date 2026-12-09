@@ -165,6 +165,7 @@
                         <span class="nik-product-status {{ $availabilityClass }}">{{ $availabilityLabel }}</span>
                     </div>
 
+                    @if ($salesEnabled)
                     <div class="biz-product-price">
                         @if ($product->business_pricing['price'] !== null)
                             <div class="nik-product-price">
@@ -185,6 +186,7 @@
                         @endif
                     </div>
 
+                    @endif
                     @if (session('success'))
                         <div class="nik-product-alert">{{ session('success') }}</div>
                     @endif

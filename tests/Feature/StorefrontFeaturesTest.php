@@ -49,14 +49,17 @@ class StorefrontFeaturesTest extends TestCase
         $product = $this->product();
         $this->features(false, false);
         foreach (['/catalog3', '/catalog', '/catalog/'.$product->slug] as $url) {
-            $response = $this->get($url)->assertOk()->assertSee('1 099')
+            $response = $this->get($url)->assertOk()->assertDontSee('1 099')->assertDontSee('class="v3-price"', false)->assertDontSee('class="nik-product-price"', false)
                 ->assertDontSee('data-v3-add-form', false)->assertDontSee('id="v3Dock"', false)
                 ->assertDontSee('data-biz-link', false)->assertDontSee('aria-label="Корзина"', false);
             if ($url !== '/catalog/'.$product->slug) {
                 $response->assertSee('Подробнее')->assertSee(route('catalog.show', $product->slug), false);
             }
         }
-        $this->getJson('/search/suggest?q=Тестовый')->assertOk()->assertJsonPath('items.0.add_url', null);
+        $this->getJson('/search/suggest?q=Тестовый')->assertOk()->assertJsonPath('items.0.add_url', null)->assertJsonPath('items.0.price', null);
+        $this->features(true, true);
+        $this->get('/catalog/'.$product->slug)->assertOk()->assertSee('1 099');
+        $this->getJson('/search/suggest?q=Тестовый')->assertOk()->assertJsonPath('items.0.price', '1 099 ₽');
     }
 
     public function test_stale_cart_checkout_and_direct_mutations_are_blocked_without_losing_cart_data(): void
@@ -104,8 +107,8 @@ class StorefrontFeaturesTest extends TestCase
         ]);
         $this->actingAs($contractor, 'business');
         $this->features(false, true);
-        $this->get('/business/catalog')->assertOk()->assertSee('Подробнее')->assertDontSee('data-biz-add-form', false);
-        $this->get('/business/catalog/'.$product->slug)->assertOk()->assertDontSee('data-biz-add-form', false);
+        $this->get('/business/catalog')->assertOk()->assertSee('Подробнее')->assertDontSee('data-biz-add-form', false)->assertDontSee('1 099');
+        $this->get('/business/catalog/'.$product->slug)->assertOk()->assertDontSee('data-biz-add-form', false)->assertDontSee('1 099');
         $this->postJson('/business/cart/items', ['product_id' => $product->id])->assertForbidden();
         $this->postJson('/business/requests', [])->assertForbidden();
         $this->get('/business/cart')->assertRedirect(route('business.catalog'));

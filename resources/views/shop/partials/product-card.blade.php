@@ -14,7 +14,7 @@
 @php
     $photo = $product->images->first()?->file_path;
     $price = $product->discounted_price ?: $product->price;
-    $hasSale = $product->discounted_price !== null && (float) $product->discounted_price < (float) $product->price;
+    $hasSale = $salesEnabled && $product->discounted_price !== null && (float) $product->discounted_price < (float) $product->price;
     $outOfStock = $product->availability_status === 'out_of_stock';
     $inCart = (int) ($cartProductItems->get($product->id)?->quantity ?? 0);
 @endphp
@@ -40,10 +40,12 @@
     </div>
     <div class="v3-stock {{ $outOfStock ? 'is-wait' : 'is-in' }}">{{ $outOfStock ? 'Скоро появится' : 'В наличии' }}</div>
     <div class="v3-card-buy{{ $salesEnabled ? '' : ' is-browse' }}">
+        @if ($salesEnabled)
         <div class="v3-price">
             {{ $formatPrice($price) }}
             @if ($hasSale)<del>{{ $formatPrice($product->price) }}</del>@endif
         </div>
+        @endif
         @if ($salesEnabled)
         <div class="v3-buy-slot">
             <div class="v3-qty" role="group" aria-label="Количество в корзине" @if ($inCart < 1 || $outOfStock) hidden @endif>

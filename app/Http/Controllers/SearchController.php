@@ -28,7 +28,7 @@ class SearchController extends Controller
                 'name' => ProductName::withoutBrand($p['name'], $p['brand'], $p['direction'] ?? null),
                 'brand' => $p['brand'],
                 'direction' => ProductName::directionLabel($p['direction'] ?? null),
-                'price' => number_format($p['price'], 0, ',', ' ').' ₽',
+                'price' => $features->salesEnabled() ? number_format($p['price'], 0, ',', ' ').' ₽' : null,
                 'image' => $p['image'] ? Storage::disk('public')->url($p['image']) : null,
                 'url' => route('catalog.show', $p['slug']),
                 'in_stock' => $p['in_stock'],

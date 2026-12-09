@@ -595,7 +595,7 @@
                 + '<span class="v3-sg-pic">' + (p.image ? '<img src="' + esc(p.image) + '" alt="">' : '') + '</span>'
                 + '<span class="v3-sg-txt"><span class="v3-sg-name">' + esc(p.name) + '</span>'
                 + '<span class="v3-sg-meta">' + esc(p.brand) + (p.direction ? ' · ' + esc(p.direction) : '') + (p.in_stock ? '' : ' · скоро появится') + '</span></span>'
-                + '<span class="v3-sg-price">' + esc(p.price) + '</span></a>'
+                + (p.price !== null ? '<span class="v3-sg-price">' + esc(p.price) + '</span>' : '') + '</a>'
                 + '<span class="v3-sg-buy"></span></div>';
         });
         html += '<a class="v3-sg-all" href="' + esc(data.all_url) + '">Показать все результаты (' + data.total + ')</a>';

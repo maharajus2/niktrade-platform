@@ -22,12 +22,22 @@ class CatalogCategoriesTest extends TestCase
                 $response->assertSee($category->name)->assertSee(route('catalog.index', ['category' => $category->id]), false);
             }
         }
-        $this->get('/catalog3')->assertSee(route('catalog.categories'), false)->assertSee('data-category-scroll', false);
+        $this->get('/catalog3')->assertSee('data-category-toggle', false)->assertDontSee('data-category-scroll', false);
         $this->get('/catalog/categories')->assertSee('<h1 id="categories-title">Все категории</h1>', false)->assertDontSee('data-v3-card', false);
     }
 
     public function test_empty_category_directory_has_a_clear_message(): void
     {
         $this->get('/catalog/categories')->assertOk()->assertSee('Категории пока не добавлены.');
+    }
+
+    public function test_priority_controls_home_directory_and_navigation_with_alphabetic_ties(): void
+    {
+        $last = Category::create(['name' => 'А', 'sort_order' => 20, 'is_active' => true]);
+        $second = Category::create(['name' => 'Б', 'sort_order' => 10, 'is_active' => true]);
+        $first = Category::create(['name' => 'А', 'sort_order' => 10, 'is_active' => true]);
+        foreach (['/catalog3', '/catalog/categories'] as $url) {
+            $this->get($url)->assertOk()->assertViewHas('categories', fn ($categories) => $categories->modelKeys() === [$first->id, $second->id, $last->id]);
+        }
     }
 }

@@ -72,7 +72,7 @@ class CatalogController extends Controller
 
         $categories = Category::query()
             ->where('is_active', true)
-            ->orderBy('name')
+            ->ordered()
             ->get();
 
         $categoryProducts = $products
@@ -119,7 +119,7 @@ class CatalogController extends Controller
     public function categories(): View
     {
         return view('catalog.categories', [
-            'categories' => Category::query()->where('is_active', true)->orderBy('name')->get(),
+            'categories' => Category::query()->where('is_active', true)->ordered()->get(),
         ]);
     }
 
@@ -193,7 +193,7 @@ class CatalogController extends Controller
 
         return view('catalog.index', [
             'brands' => Brand::query()->orderBy('name')->get(),
-            'categories' => Category::query()->orderBy('name')->get(),
+            'categories' => Category::query()->ordered()->get(),
             'directions' => [
                 'home' => 'Home',
                 'professional' => 'Professional',

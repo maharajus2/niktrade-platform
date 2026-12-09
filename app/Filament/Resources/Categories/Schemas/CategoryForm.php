@@ -37,6 +37,15 @@ class CategoryForm
                 Toggle::make('is_active')
                     ->label('Активна')
                     ->default(true),
+
+                TextInput::make('sort_order')
+                    ->label('Порядок показа')
+                    ->integer()
+                    ->minValue(0)
+                    ->maxValue(2147483647)
+                    ->required()
+                    ->default(0)
+                    ->helperText('Меньше число — выше категория. При одинаковом значении категории сортируются по названию.'),
             ]);
     }
 }

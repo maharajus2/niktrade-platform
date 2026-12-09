@@ -1,20 +1,15 @@
 // Мини-корзина и «полёт» товара. Страница не перезагружается.
 (() => {
     const categoryTiles = document.getElementById('category-tiles');
-    if (categoryTiles) {
-        const controls = [...document.querySelectorAll('[data-category-scroll]')];
-        const update = () => controls.forEach(button => {
-            button.disabled = Number(button.dataset.categoryScroll) < 0
-                ? categoryTiles.scrollLeft <= 1
-                : categoryTiles.scrollLeft + categoryTiles.clientWidth >= categoryTiles.scrollWidth - 1;
+    const categoryToggle = document.querySelector('[data-category-toggle]');
+    if (categoryTiles && categoryToggle && categoryTiles.children.length > 8) {
+        categoryTiles.classList.add('is-collapsed');
+        categoryToggle.hidden = false;
+        categoryToggle.addEventListener('click', () => {
+            const collapsed = categoryTiles.classList.toggle('is-collapsed');
+            categoryToggle.setAttribute('aria-expanded', String(!collapsed));
+            categoryToggle.textContent = collapsed ? 'Все категории' : 'Свернуть категории';
         });
-        controls.forEach(button => button.addEventListener('click', () => categoryTiles.scrollBy({
-            left: Number(button.dataset.categoryScroll) * categoryTiles.clientWidth,
-            behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-        })));
-        categoryTiles.addEventListener('scroll', update, { passive: true });
-        new ResizeObserver(update).observe(categoryTiles);
-        update();
     }
 
     const cfg = window.V3_CART || {};

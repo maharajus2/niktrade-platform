@@ -7,7 +7,6 @@ use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Product;
 use App\Support\CartItemPresenter;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 /**
@@ -33,7 +32,7 @@ class ShopLayoutComposer
         }
 
         $view->with([
-            'shopCategories' => Category::query()->where('is_active', true)->orderBy('name')->get(),
+            'shopCategories' => Category::query()->where('is_active', true)->ordered()->get(),
             'shopBrands' => Brand::query()->where('is_active', true)->orderBy('name')->get(),
             'shopHasSale' => Product::query()
                 ->where('is_active', true)

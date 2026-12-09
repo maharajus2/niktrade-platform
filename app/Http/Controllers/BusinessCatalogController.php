@@ -68,7 +68,7 @@ class BusinessCatalogController extends Controller
         return view('business.catalog.index', [
             'products' => $products,
             'brands' => Brand::orderBy('name')->get(),
-            'categories' => Category::orderBy('name')->get(),
+            'categories' => Category::ordered()->get(),
             'directions' => ['home' => 'Home', 'professional' => 'Professional'],
             'filters' => ['brand' => $brandId, 'category' => $categoryId, 'direction' => $direction, 'search' => $search, 'sort' => $sort],
             'sortOptions' => $sortOptions,

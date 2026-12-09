@@ -97,13 +97,9 @@
         <section class="v3-category-section" aria-label="Категории" id="categories">
             <div class="v3-head">
                 <h2>Категории</h2>
-                <div class="v3-category-actions">
-                    <button type="button" class="v3-category-scroll" data-category-scroll="-1" aria-controls="category-tiles" aria-label="Предыдущие категории">{!! $icon('arrow') !!}</button>
-                    <button type="button" class="v3-category-scroll" data-category-scroll="1" aria-controls="category-tiles" aria-label="Следующие категории">{!! $icon('arrow') !!}</button>
-                    <a href="{{ route('catalog.categories') }}">Все категории</a>
-                </div>
+                <button type="button" class="v3-category-toggle" data-category-toggle aria-controls="category-tiles" aria-expanded="false" hidden>Все категории</button>
             </div>
-            <div class="v3-cats" id="category-tiles" tabindex="0" aria-label="Список категорий, прокрутите для просмотра всех">
+            <div class="v3-cats" id="category-tiles">
                 @foreach ($categories as $category)
                     @include('shop.partials.category-card', ['category' => $category])
                 @endforeach

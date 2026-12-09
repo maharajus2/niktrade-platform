@@ -634,6 +634,18 @@ html.fi body.fi-body.fi-panel-admin .nik-products-table .fi-ta-cell-name .fi-ta-
     }
 
     /* Only the link list scrolls; logo and collapse control stay in normal flex flow. */
+    html.fi body.fi-body.fi-panel-admin .nik-work-sidebar > .nik-work-nav-heading {
+        flex: 0 0 auto;
+    }
+
+    html.fi body.fi-body.fi-panel-admin .nik-work-app:not(.is-sidebar-collapsed) .nik-work-nav-heading {
+        margin-bottom: 16px;
+    }
+
+    html.fi body.fi-body.fi-panel-admin :is(.nik-work-app, .nik-work-legacy-nav):not(.is-sidebar-collapsed) .nik-work-sidebar .nik-work-nav {
+        margin-top: 0;
+    }
+
     html.fi body.fi-body.fi-panel-admin .nik-work-sidebar {
         display: flex !important;
         flex-direction: column;

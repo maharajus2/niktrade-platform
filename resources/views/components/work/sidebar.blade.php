@@ -16,9 +16,15 @@
         </svg>
     </a>
 
+    @if ($groups)
+        <div class="nik-work-nav-section nik-work-nav-heading">{{ array_key_first($groups) }}</div>
+    @endif
+
     <nav class="nik-work-nav">
         @foreach ($groups as $group => $items)
-            <div class="nik-work-nav-section">{{ $group }}</div>
+            @if (! $loop->first)
+                <div class="nik-work-nav-section">{{ $group }}</div>
+            @endif
 
             @foreach ($items as $item)
                 <a href="{{ $item['url'] }}" class="nik-work-nav-link {{ ($item['active'] ?? false) ? 'is-active' : '' }}" title="{{ $item['label'] }}" aria-label="{{ $item['label'] }}" x-tooltip="{ content: @js($item['label']), placement: 'right', trigger: 'mouseenter focus', theme: 'admin' }">

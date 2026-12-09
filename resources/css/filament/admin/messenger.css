@@ -1,3 +1,7 @@
+.nik-work-app--messenger .nik-messenger-messages {
+    background-color: #f1edf8;
+}
+
 /* Desktop messenger: constrain the shell, then scroll its columns internally. */
 @media (min-width: 761px) {
     .nik-work-app--messenger {

@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Http\Controllers\LivewireFileUploadController;
 use App\Models\Order;
 use App\Observers\OrderObserver;
 use App\Services\Uploads\UploadStorage;
@@ -11,6 +12,7 @@ use Filament\Forms\Components\FileUpload;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Livewire\Features\SupportFileUploads\FileUploadController;
 use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class AppServiceProvider extends ServiceProvider
@@ -20,7 +22,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(FileUploadController::class, LivewireFileUploadController::class);
     }
 
     /**

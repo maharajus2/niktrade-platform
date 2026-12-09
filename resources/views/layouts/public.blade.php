@@ -117,7 +117,7 @@
             <nav class="public-header__nav" aria-label="Основная навигация">
                 <a class="public-header__link" href="{{ route('catalog.index') }}">Каталог</a>
 
-                @if (\Illuminate\Support\Facades\Auth::guard('customer')->check())
+                @if ($salesEnabled && \Illuminate\Support\Facades\Auth::guard('customer')->check())
                     <a class="public-header__link" href="{{ route('customer.account') }}">Кабинет</a>
 
                     <form method="POST" action="{{ route('customer.logout') }}">
@@ -125,7 +125,7 @@
 
                         <button class="public-header__logout" type="submit">Выйти</button>
                     </form>
-                @else
+                @elseif ($salesEnabled)
                     <a class="public-header__link" href="{{ route('customer.login') }}">Войти</a>
                     <a class="public-header__link" href="{{ route('customer.register') }}">Регистрация</a>
                 @endif

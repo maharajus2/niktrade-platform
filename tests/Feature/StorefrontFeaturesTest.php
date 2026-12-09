@@ -7,6 +7,7 @@ use App\Models\Brand;
 use App\Models\CartItem;
 use App\Models\Category;
 use App\Models\Contractor;
+use App\Models\Customer;
 use App\Models\Product;
 use App\Models\ProductType;
 use App\Models\StorefrontSetting;
@@ -51,7 +52,9 @@ class StorefrontFeaturesTest extends TestCase
         foreach (['/catalog3', '/catalog', '/catalog/'.$product->slug] as $url) {
             $response = $this->get($url)->assertOk()->assertDontSee('1 099')->assertDontSee('class="v3-price"', false)->assertDontSee('class="nik-product-price"', false)
                 ->assertDontSee('data-v3-add-form', false)->assertDontSee('id="v3Dock"', false)
-                ->assertDontSee('data-biz-link', false)->assertDontSee('aria-label="Корзина"', false);
+                ->assertDontSee('data-biz-link', false)->assertDontSee('aria-label="Корзина"', false)
+                ->assertDontSee('href="'.route('customer.login').'"', false)
+                ->assertDontSee('href="'.route('customer.account').'"', false);
             if ($url !== '/catalog/'.$product->slug) {
                 $response->assertSee('Подробнее')->assertSee(route('catalog.show', $product->slug), false);
             }
@@ -145,5 +148,32 @@ class StorefrontFeaturesTest extends TestCase
         StorefrontSetting::query()->delete();
         $this->assertFalse(app(StorefrontFeatures::class)->salesEnabled());
         $this->assertFalse(app(StorefrontFeatures::class)->businessEnabled());
+    }
+
+    public function test_customer_login_registration_and_account_are_closed_in_showcase_mode(): void
+    {
+        $this->features(false, false);
+        foreach (['/login', '/register', '/account', '/account/orders', '/account/addresses', '/account/profile/edit'] as $url) {
+            $this->get($url)->assertRedirect(route('catalog.preview3'));
+        }
+        $this->postJson('/login', [])->assertForbidden();
+        $this->postJson('/register', [])->assertForbidden();
+        $this->assertDatabaseCount('customers', 0);
+
+        $customer = Customer::create(['first_name' => 'Покупатель', 'email' => 'showcase@example.test', 'password' => 'fixture-password', 'is_active' => true]);
+        $this->actingAs($customer, 'customer');
+        $this->get('/account')->assertRedirect(route('catalog.preview3'));
+        $this->patchJson('/account/profile', ['first_name' => 'Изменено'])->assertForbidden();
+        $this->postJson('/account/addresses', [])->assertForbidden();
+        $this->postJson('/account/phone-verification/request-code', [])->assertForbidden();
+        $this->assertSame('Покупатель', $customer->fresh()->first_name);
+        $this->assertDatabaseCount('customers', 1);
+
+        $this->post(route('customer.logout'))->assertRedirect(route('catalog.index'));
+        $this->assertGuest('customer');
+        $this->features(true, false);
+        $this->get('/login')->assertOk();
+        $this->get('/register')->assertOk();
+        $this->get('/catalog3')->assertOk()->assertSee('href="'.route('customer.login').'"', false);
     }
 }

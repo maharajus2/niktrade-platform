@@ -80,31 +80,34 @@ Route::middleware('auth')->group(function () {
         ->name('admin.messenger.attachments.download');
 });
 
-Route::middleware('guest:customer')->group(function () {
-    Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('customer.register');
-    Route::post('/register', [CustomerAuthController::class, 'register'])->name('customer.register.store');
-    Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('customer.login');
-    Route::post('/login', [CustomerAuthController::class, 'login'])->name('customer.login.store');
-});
+Route::post('/logout', [CustomerAuthController::class, 'logout'])->middleware('auth:customer')->name('customer.logout');
 
-Route::middleware('auth:customer')->group(function () {
-    Route::post('/logout', [CustomerAuthController::class, 'logout'])->name('customer.logout');
-    Route::get('/account', [CustomerAccountController::class, 'dashboard'])->name('customer.account');
-    Route::get('/account/profile/edit', [CustomerAccountController::class, 'editProfile'])->name('customer.account.profile.edit');
-    Route::patch('/account/profile', [CustomerAccountController::class, 'updateProfile'])->name('customer.account.profile.update');
-    Route::post('/account/avatar', [CustomerAccountController::class, 'updateAvatar'])->name('customer.account.avatar.update');
-    Route::delete('/account/avatar', [CustomerAccountController::class, 'destroyAvatar'])->name('customer.account.avatar.destroy');
-    Route::post('/account/telegram/link', [CustomerTelegramController::class, 'link'])->name('customer.telegram.link');
-    Route::delete('/account/telegram', [CustomerTelegramController::class, 'destroy'])->name('customer.account.telegram.destroy');
-    Route::get('/account/phone-verification', [CustomerPhoneVerificationController::class, 'show'])->name('customer.account.phone-verification');
-    Route::post('/account/phone-verification/request-code', [CustomerPhoneVerificationController::class, 'requestCode'])->name('customer.account.phone-verification.request-code');
-    Route::post('/account/phone-verification/confirm', [CustomerPhoneVerificationController::class, 'confirm'])->name('customer.account.phone-verification.confirm');
-    Route::get('/account/orders', [CustomerOrderController::class, 'index'])->name('customer.account.orders');
-    Route::get('/account/orders/{order}', [CustomerOrderController::class, 'show'])->name('customer.account.orders.show');
-    Route::post('/account/orders/{order}/switch-account', [CustomerOrderController::class, 'switchAccount'])->name('customer.account.orders.switch-account');
-    Route::get('/account/addresses', [CustomerAddressController::class, 'index'])->name('customer.account.addresses');
-    Route::post('/account/addresses', [CustomerAddressController::class, 'store'])->name('customer.account.addresses.store');
-    Route::patch('/account/addresses/{address}', [CustomerAddressController::class, 'update'])->name('customer.account.addresses.update');
-    Route::delete('/account/addresses/{address}', [CustomerAddressController::class, 'destroy'])->name('customer.account.addresses.destroy');
-    Route::post('/account/orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])->name('customer.orders.cancel');
+Route::middleware('storefront.feature:sales')->group(function () {
+    Route::middleware('guest:customer')->group(function () {
+        Route::get('/register', [CustomerAuthController::class, 'showRegister'])->name('customer.register');
+        Route::post('/register', [CustomerAuthController::class, 'register'])->name('customer.register.store');
+        Route::get('/login', [CustomerAuthController::class, 'showLogin'])->name('customer.login');
+        Route::post('/login', [CustomerAuthController::class, 'login'])->name('customer.login.store');
+    });
+
+    Route::middleware('auth:customer')->group(function () {
+        Route::get('/account', [CustomerAccountController::class, 'dashboard'])->name('customer.account');
+        Route::get('/account/profile/edit', [CustomerAccountController::class, 'editProfile'])->name('customer.account.profile.edit');
+        Route::patch('/account/profile', [CustomerAccountController::class, 'updateProfile'])->name('customer.account.profile.update');
+        Route::post('/account/avatar', [CustomerAccountController::class, 'updateAvatar'])->name('customer.account.avatar.update');
+        Route::delete('/account/avatar', [CustomerAccountController::class, 'destroyAvatar'])->name('customer.account.avatar.destroy');
+        Route::post('/account/telegram/link', [CustomerTelegramController::class, 'link'])->name('customer.telegram.link');
+        Route::delete('/account/telegram', [CustomerTelegramController::class, 'destroy'])->name('customer.account.telegram.destroy');
+        Route::get('/account/phone-verification', [CustomerPhoneVerificationController::class, 'show'])->name('customer.account.phone-verification');
+        Route::post('/account/phone-verification/request-code', [CustomerPhoneVerificationController::class, 'requestCode'])->name('customer.account.phone-verification.request-code');
+        Route::post('/account/phone-verification/confirm', [CustomerPhoneVerificationController::class, 'confirm'])->name('customer.account.phone-verification.confirm');
+        Route::get('/account/orders', [CustomerOrderController::class, 'index'])->name('customer.account.orders');
+        Route::get('/account/orders/{order}', [CustomerOrderController::class, 'show'])->name('customer.account.orders.show');
+        Route::post('/account/orders/{order}/switch-account', [CustomerOrderController::class, 'switchAccount'])->name('customer.account.orders.switch-account');
+        Route::get('/account/addresses', [CustomerAddressController::class, 'index'])->name('customer.account.addresses');
+        Route::post('/account/addresses', [CustomerAddressController::class, 'store'])->name('customer.account.addresses.store');
+        Route::patch('/account/addresses/{address}', [CustomerAddressController::class, 'update'])->name('customer.account.addresses.update');
+        Route::delete('/account/addresses/{address}', [CustomerAddressController::class, 'destroy'])->name('customer.account.addresses.destroy');
+        Route::post('/account/orders/{order}/cancel', [CustomerOrderController::class, 'cancel'])->name('customer.orders.cancel');
+    });
 });

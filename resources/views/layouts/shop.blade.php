@@ -39,7 +39,7 @@
 
             <span class="v3-tool is-city">{!! $icon('pin') !!} Москва</span>
 
-            <a class="v3-tool is-stack is-user" href="{{ $accountUrl }}">{!! $icon('user') !!}<span>{{ $accountLabel }}</span></a>
+            @if ($salesEnabled)<a class="v3-tool is-stack is-user" href="{{ $accountUrl }}">{!! $icon('user') !!}<span>{{ $accountLabel }}</span></a>@endif
 
             @if ($salesEnabled)
             <a class="v3-cart" href="{{ route('cart.index') }}" aria-label="Корзина">
@@ -136,11 +136,13 @@
                 <a href="{{ $shopHomeUrl }}#brands">Бренды</a>
                 <a href="{{ $shopHomeUrl }}#categories">Категории</a>
             </div>
+            @if ($salesEnabled)
             <div>
                 <strong class="t">Покупателям</strong>
                 @if ($salesEnabled)<a href="{{ route('cart.index') }}">Корзина</a>@endif
                 <a href="{{ $accountUrl }}">{{ Auth::guard('customer')->check() ? 'Личный кабинет' : 'Вход и регистрация' }}</a>
             </div>
+            @endif
             @if ($businessEnabled)
             <div>
                 <strong class="t">Бизнесу</strong>

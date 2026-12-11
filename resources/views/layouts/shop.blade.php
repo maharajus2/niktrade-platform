@@ -71,7 +71,7 @@
                 @endif
                 <a class="v3-nav-link" href="{{ $shopHomeUrl }}#brands">{!! $icon('tag') !!} Бренды</a>
                 <a class="v3-nav-link" href="#footer">Доставка и оплата</a>
-                <a class="v3-nav-link" href="#footer">Контакты</a>
+                <a class="v3-nav-link" href="{{ route('contacts') }}" @if (request()->routeIs('contacts')) aria-current="page" @endif>Контакты</a>
             </nav>
         </div>
 
@@ -127,14 +127,15 @@
         <div class="v3-footer-grid{{ $businessEnabled ? '' : ' is-portal-disabled' }}">
             <div>
                 <a class="v3-logo" href="{{ $shopHomeUrl }}" aria-label="НИКТРЕЙД, главная"><img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД"></a>
-                <span class="v3-phone">8 (800) 555-35-35</span>
-                <span>Ежедневно с 9:00 до 18:00</span>
+                <a class="v3-phone" href="tel:{{ config('company.phone_uri') }}">{{ config('company.phone') }}</a>
+                <a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a>
             </div>
             <div>
                 <strong class="t">Каталог</strong>
                 <a href="{{ route('catalog.index') }}">Все товары</a>
                 <a href="{{ $shopHomeUrl }}#brands">Бренды</a>
                 <a href="{{ $shopHomeUrl }}#categories">Категории</a>
+                <a href="{{ route('contacts') }}">Контакты</a>
             </div>
             @if ($salesEnabled)
             <div>

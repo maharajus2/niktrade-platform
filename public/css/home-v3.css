@@ -199,7 +199,7 @@
 .v3-footer strong.t { display: block; margin-bottom: 12px; color: #fff; font-size: 14px; font-weight: 800; }
 .v3-footer a { display: block; padding: 4px 0; font-size: 14px; font-weight: 600; }
 .v3-footer a:hover { color: #fff; text-decoration: underline; }
-.v3-phone { display: block; margin: 14px 0 4px; color: #fff; font-size: 22px; font-weight: 800; }
+.v3-footer .v3-phone { display: flex; align-items: center; min-height: 44px; margin: 14px 0 4px; color: #fff; font-size: 22px; font-weight: 800; }
 .v3-copy { padding: 16px 0 24px; border-top: 1px solid rgba(255, 255, 255, .12); color: #a9afd6; font-size: 13px; }
 
 /* ---------- планшет ---------- */

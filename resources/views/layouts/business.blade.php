@@ -46,7 +46,7 @@
                 <a class="v3-nav-link" href="{{ route('business.home') }}#how">{!! $icon('flame') !!} Как это работает</a>
                 <a class="v3-nav-link" href="{{ route('business.home') }}#advantages">{!! $icon('star') !!} Преимущества</a>
                 <a class="v3-nav-link" href="{{ route('business.home') }}#terms">{!! $icon('percent') !!} Условия</a>
-                <a class="v3-nav-link" href="#footer">Контакты</a>
+                <a class="v3-nav-link" href="{{ route('contacts') }}">Контакты</a>
                 @if ($contractor)
                     <a class="v3-nav-link" href="{{ route('business.catalog') }}">{!! $icon('grid') !!} Каталог</a>
                     <a class="v3-nav-link" href="{{ route('business.requests.index') }}">{!! $icon('box') !!} Мои заявки</a>
@@ -74,8 +74,8 @@
         <div class="v3-footer-grid">
             <div>
                 <a class="v3-logo" href="{{ route('business.home') }}" aria-label="НИКТРЕЙД, портал для бизнеса"><img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД"></a>
-                <span class="v3-phone">8 (800) 555-35-35</span>
-                <span>Ежедневно с 9:00 до 18:00</span>
+                <a class="v3-phone" href="tel:{{ config('company.phone_uri') }}">{{ config('company.phone') }}</a>
+                <a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a>
             </div>
             <div>
                 <strong class="t">Портал</strong>
@@ -92,6 +92,7 @@
                 <strong class="t">Розничный магазин</strong>
                 <a href="{{ $shopHomeUrl }}">Главная магазина</a>
                 <a href="{{ route('catalog.index') }}">Каталог для дома</a>
+                <a href="{{ route('contacts') }}">Контакты</a>
             </div>
             <div></div>
         </div>

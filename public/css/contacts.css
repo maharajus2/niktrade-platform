@@ -8,6 +8,7 @@
 .v3-contacts-icon .i { width: 26px; height: 26px; }
 .v3-contacts h2 { margin: 0 0 20px; font-size: 22px; line-height: 1.3; }
 .v3-contacts-company { margin: 0 0 12px; font-size: 24px; font-weight: 800; }
+.v3-contacts-label { margin: 0 0 4px; color: #5b6482; font-size: 14px; }
 .v3-contacts address { max-width: 48ch; font-style: normal; line-height: 1.8; overflow-wrap: anywhere; }
 .v3-contacts dl, .v3-contacts dd { margin: 0; }
 .v3-contacts dl { display: grid; gap: 16px; }
@@ -16,9 +17,21 @@
 .v3-contacts .v3-contacts-phone { font-size: clamp(20px, 3vw, 28px); }
 .v3-contacts a:hover { color: #3e34b6; text-decoration: underline; }
 .v3-contacts a:focus-visible { outline: 2px solid #5348d8; outline-offset: 4px; border-radius: 4px; }
+.v3-contacts-production { margin-top: 24px; }
+.v3-contacts-production-heading { display: flex; justify-content: space-between; align-items: center; gap: 24px; margin-bottom: 24px; }
+.v3-contacts-production-heading > div { min-width: 0; }
+.v3-contacts-production h2 { margin-bottom: 12px; }
+.v3-contacts-production address { max-width: none; }
+.v3-contacts-map-link { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 10px 16px; flex-shrink: 0; border: 1px solid #e3e6f3; border-radius: 12px; color: #5348d8; font-weight: 700; }
+.v3-contacts-map-link .i { width: 20px; height: 20px; flex-shrink: 0; }
+.v3-contacts-map { overflow: hidden; border: 1px solid #e3e6f3; border-radius: 12px; background: #f5f6fc; }
+.v3-contacts-map iframe { display: block; width: 100%; height: 420px; border: 0; }
 @media (max-width: 760px) {
     .v3-contacts-grid { grid-template-columns: 1fr; gap: 16px; }
     .v3-contacts-card { padding: 24px; }
     .v3-contacts h1 { margin-bottom: 20px; }
     .v3-contacts-company { font-size: 22px; }
+    .v3-contacts-production { margin-top: 16px; }
+    .v3-contacts-production-heading { align-items: stretch; flex-direction: column; gap: 16px; }
+    .v3-contacts-map iframe { height: 340px; }
 }

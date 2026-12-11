@@ -15,6 +15,11 @@ class ContactsPageTest extends TestCase
         app(StorefrontFeatures::class)->update(false, false);
         $this->get(route('contacts'))->assertOk()
             ->assertSee('ООО «Никтрейд»')->assertSee(config('company.address'))
+            ->assertSee('Юридический адрес')->assertSee('Адрес производства')
+            ->assertSee('249035, Калужская область, г. Обнинск, Пяткинский проезд, д. 14.')
+            ->assertSee('https://yandex.ru/map-widget/v1/', false)
+            ->assertSee('title="Карта производства: Обнинск, Пяткинский проезд, 14"', false)
+            ->assertSee('https://yandex.ru/maps/?text='.rawurlencode(config('company.production.address')), false)
             ->assertSee('8 (800) 101-79-20')->assertSee('href="tel:+78001017920"', false)
             ->assertSee('href="mailto:info@niktrade.ru"', false)->assertSee('href="https://niktrade.ru"', false)
             ->assertSee('aria-current="page"', false)->assertSee('css/contacts.css', false)

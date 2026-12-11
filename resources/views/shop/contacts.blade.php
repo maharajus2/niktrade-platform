@@ -1,7 +1,7 @@
 @extends('layouts.shop')
 
 @section('title', 'Контакты — НИКТРЕЙД')
-@section('meta_description', 'Контакты производителя ООО «Никтрейд»: адрес в Москве, горячая линия 8 (800) 101-79-20, электронная почта info@niktrade.ru.')
+@section('meta_description', 'Контакты ООО «Никтрейд»: юридический адрес в Москве, производство в Обнинске, карта проезда, горячая линия 8 (800) 101-79-20 и info@niktrade.ru.')
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/contacts.css') }}?v={{ filemtime(public_path('css/contacts.css')) }}">
@@ -21,6 +21,7 @@
                 <span class="v3-contacts-icon">{!! \App\Support\ShopIcons::svg('building') !!}</span>
                 <h2 id="manufacturer-title">Производитель</h2>
                 <p class="v3-contacts-company">{{ config('company.name') }}</p>
+                <p class="v3-contacts-label">Юридический адрес</p>
                 <address>{{ config('company.address') }}</address>
             </section>
 
@@ -43,5 +44,21 @@
                 </dl>
             </section>
         </div>
+
+        @php
+            $productionMapQuery = http_build_query(['text' => config('company.production.address')], '', '&', PHP_QUERY_RFC3986);
+        @endphp
+        <section class="v3-contacts-card v3-contacts-production" aria-labelledby="production-title">
+            <div class="v3-contacts-production-heading">
+                <div>
+                    <h2 id="production-title">Адрес производства</h2>
+                    <address>{{ config('company.production.postcode') }}, {{ config('company.production.address') }}</address>
+                </div>
+                <a class="v3-contacts-map-link" href="https://yandex.ru/maps/?{{ $productionMapQuery }}" target="_blank" rel="noopener noreferrer">Открыть в Яндекс Картах {!! \App\Support\ShopIcons::svg('arrow') !!}</a>
+            </div>
+            <div class="v3-contacts-map">
+                <iframe src="https://yandex.ru/map-widget/v1/?mode=search&amp;{{ $productionMapQuery }}&amp;z=16" title="Карта производства: Обнинск, Пяткинский проезд, 14" loading="lazy" allowfullscreen></iframe>
+            </div>
+        </section>
     </section>
 @endsection

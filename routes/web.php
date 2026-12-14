@@ -18,19 +18,17 @@ use App\Http\Controllers\CustomerTelegramController;
 use App\Http\Controllers\MessengerNotificationController;
 use App\Http\Controllers\SearchController;
 use App\Http\Controllers\TelegramBotController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function () {
-    return view('welcome');
-});
+Route::get('/', [CatalogController::class, 'catalog3'])->name('catalog.preview3');
 
 Route::get('/search/suggest', [SearchController::class, 'suggest'])->middleware('throttle:60,1')->name('search.suggest');
 Route::view('/contacts', 'shop.contacts')->name('contacts');
 Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
 Route::get('/catalog/categories', [CatalogController::class, 'categories'])->name('catalog.categories');
-// Старый адрес пробной страницы: ведём на новую главную магазина.
-Route::get('/catalog2', fn () => redirect()->route('catalog.preview3'))->name('catalog.preview');
-Route::get('/catalog3', [CatalogController::class, 'catalog3'])->name('catalog.preview3');
+Route::get('/catalog2', fn (Request $request) => redirect(url()->query('/', $request->query())))->name('catalog.preview');
+Route::get('/catalog3', fn (Request $request) => redirect(url()->query('/', $request->query()), 301));
 Route::view('/catalog3/company', 'shop.company')->name('catalog.company');
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])->name('catalog.show');
 Route::middleware('storefront.feature:sales')->group(function () {

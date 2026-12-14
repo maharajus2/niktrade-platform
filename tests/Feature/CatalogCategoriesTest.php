@@ -16,13 +16,13 @@ class CatalogCategoriesTest extends TestCase
             Category::create(['name' => sprintf('Категория %02d', $index), 'is_active' => true]);
         }
         Category::create(['name' => 'Скрытая категория', 'is_active' => false]);
-        foreach (['/catalog3', '/catalog/categories'] as $url) {
+        foreach (['/', '/catalog/categories'] as $url) {
             $response = $this->get($url)->assertOk()->assertDontSee('Скрытая категория');
             foreach (Category::where('is_active', true)->get() as $category) {
                 $response->assertSee($category->name)->assertSee(route('catalog.index', ['category' => $category->id]), false);
             }
         }
-        $this->get('/catalog3')->assertSee('data-category-toggle', false)->assertDontSee('data-category-scroll', false)
+        $this->get('/')->assertSee('data-category-toggle', false)->assertDontSee('data-category-scroll', false)
             ->assertSee('href="'.route('catalog.categories').'"', false);
         $this->get('/catalog/categories')->assertSee('<h1 id="categories-title">Все категории</h1>', false)->assertDontSee('data-v3-card', false);
     }
@@ -37,9 +37,9 @@ class CatalogCategoriesTest extends TestCase
         $last = Category::create(['name' => 'А', 'sort_order' => 20, 'is_active' => true]);
         $second = Category::create(['name' => 'Б', 'sort_order' => 10, 'is_active' => true]);
         $first = Category::create(['name' => 'А', 'sort_order' => 10, 'is_active' => true]);
-        foreach (['/catalog3', '/catalog/categories'] as $url) {
+        foreach (['/', '/catalog/categories'] as $url) {
             $this->get($url)->assertOk()->assertViewHas('categories', fn ($categories) => $categories->modelKeys() === [$first->id, $second->id, $last->id]);
         }
-        $this->get('/catalog3')->assertDontSee('class="v3-category-directory"', false);
+        $this->get('/')->assertDontSee('class="v3-category-directory"', false);
     }
 }

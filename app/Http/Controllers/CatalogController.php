@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Storage;
 class CatalogController extends Controller
 {
     /**
-     * Данные для главной страницы магазина (/catalog3).
+     * Данные для главной страницы магазина.
      *
      * @return array<string, mixed>
      */

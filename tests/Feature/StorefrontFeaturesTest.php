@@ -49,7 +49,7 @@ class StorefrontFeaturesTest extends TestCase
     {
         $product = $this->product();
         $this->features(false, false);
-        foreach (['/catalog3', '/catalog', '/catalog/'.$product->slug] as $url) {
+        foreach (['/', '/catalog', '/catalog/'.$product->slug] as $url) {
             $response = $this->get($url)->assertOk()->assertDontSee('1 099')->assertDontSee('class="v3-price"', false)->assertDontSee('class="nik-product-price"', false)
                 ->assertDontSee('data-v3-add-form', false)->assertDontSee('id="v3Dock"', false)
                 ->assertDontSee('data-biz-link', false)->assertDontSee('aria-label="Корзина"', false)
@@ -95,7 +95,7 @@ class StorefrontFeaturesTest extends TestCase
         }
         $this->postJson('/business/login', [])->assertForbidden();
         $this->postJson('/business/register', [])->assertForbidden();
-        $this->get('/catalog3')->assertOk()->assertSee('aria-label="Корзина"', false)->assertDontSee('data-biz-link', false);
+        $this->get('/')->assertOk()->assertSee('aria-label="Корзина"', false)->assertDontSee('data-biz-link', false);
         $this->features(true, true);
         $this->get('/business')->assertOk();
     }
@@ -129,10 +129,10 @@ class StorefrontFeaturesTest extends TestCase
         Livewire::test(ShopSettings::class)->fillForm(['sales_enabled' => false, 'business_enabled' => false])
             ->call('save')->assertHasNoFormErrors();
         $this->assertFalse(StorefrontSetting::findOrFail(1)->sales_enabled);
-        $this->get('/catalog3')->assertOk()->assertDontSee('data-biz-link', false)->assertDontSee('aria-label="Корзина"', false);
+        $this->get('/')->assertOk()->assertDontSee('data-biz-link', false)->assertDontSee('aria-label="Корзина"', false);
         Livewire::test(ShopSettings::class)->fillForm(['sales_enabled' => true, 'business_enabled' => true])
             ->call('save')->assertHasNoFormErrors();
-        $this->get('/catalog3')->assertOk()->assertSee('data-biz-link', false)->assertSee('aria-label="Корзина"', false);
+        $this->get('/')->assertOk()->assertSee('data-biz-link', false)->assertSee('aria-label="Корзина"', false);
     }
 
     public function test_ordinary_staff_cannot_change_storefront_settings(): void
@@ -174,6 +174,6 @@ class StorefrontFeaturesTest extends TestCase
         $this->features(true, false);
         $this->get('/login')->assertOk();
         $this->get('/register')->assertOk();
-        $this->get('/catalog3')->assertOk()->assertSee('href="'.route('customer.login').'"', false);
+        $this->get('/')->assertOk()->assertSee('href="'.route('customer.login').'"', false);
     }
 }

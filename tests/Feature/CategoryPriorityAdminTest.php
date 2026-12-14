@@ -32,7 +32,7 @@ class CategoryPriorityAdminTest extends TestCase
         Livewire::test(EditCategory::class, ['record' => $first->id])
             ->fillForm(['sort_order' => 1])->call('save')->assertHasNoFormErrors();
         $this->assertSame(1, $first->fresh()->sort_order);
-        $this->get('/catalog3')->assertViewHas('categories', fn ($categories) => $categories->modelKeys() === [$first->id, $second->id]);
+        $this->get('/')->assertViewHas('categories', fn ($categories) => $categories->modelKeys() === [$first->id, $second->id]);
         Livewire::test(EditCategory::class, ['record' => $first->id])
             ->fillForm(['sort_order' => -1])->call('save')->assertHasFormErrors(['sort_order']);
         $this->assertSame(1, $first->fresh()->sort_order);

@@ -12,19 +12,17 @@ class OzonStorefrontLinkTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_guests_can_open_the_same_ozon_seller_from_both_storefront_pages(): void
+    public function test_guests_can_open_the_same_ozon_seller_from_both_homepage_links(): void
     {
         app(StorefrontFeatures::class)->update(false, false);
         $sellerUrl = 'https://www.ozon.ru/seller/hermes-industry-zavod-proizvoditel/';
-        $welcome = HTMLDocument::createFromString($this->get('/')->assertOk()->getContent(), LIBXML_NOERROR);
-        $catalog = HTMLDocument::createFromString($this->get('/catalog3')->assertOk()->getContent(), LIBXML_NOERROR);
+        $catalog = HTMLDocument::createFromString($this->get('/')->assertOk()->getContent(), LIBXML_NOERROR);
 
         foreach ([
-            [$welcome, '.hero-actions', 'Перейти в каталог OZON'],
-            [$catalog, '.v3-top-row', 'Смотреть на Ozon'],
-            [$catalog, '.v3-tiles', 'Купить наши продукты на OZON'],
-        ] as [$document, $container, $label]) {
-            $link = $document->querySelector($container.' a[href="'.$sellerUrl.'"]');
+            '.v3-top-row' => 'Смотреть на Ozon',
+            '.v3-tiles' => 'Купить наши продукты на OZON',
+        ] as $container => $label) {
+            $link = $catalog->querySelector($container.' a[href="'.$sellerUrl.'"]');
             $this->assertNotNull($link, "Отсутствует ссылка «{$label}».");
             $this->assertSame($label, Str::squish($link->textContent));
             $this->assertSame('_blank', $link->getAttribute('target'));

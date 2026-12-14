@@ -105,7 +105,7 @@
 
 <div class="v3-sticky" data-v3-sticky aria-hidden="true">
     <div class="v3-container v3-sticky-row">
-        <a class="v3-sticky-logo" href="{{ route('catalog.index') }}" aria-label="НИКТРЕЙД, главная" tabindex="-1">
+        <a class="v3-sticky-logo" href="{{ $shopHomeUrl }}" aria-label="НИКТРЕЙД, главная" tabindex="-1">
             <img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД">
         </a>
 

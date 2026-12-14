@@ -31,7 +31,7 @@ class HomepageBrandsTest extends TestCase
         $first = Brand::create(['name' => 'Первый', 'is_active' => true, 'homepage_enabled' => true, 'homepage_sort_order' => 10]);
         Brand::create(['name' => 'Неактивный', 'is_active' => false, 'homepage_enabled' => true]);
         Brand::create(['name' => 'Только каталог', 'is_active' => true, 'homepage_enabled' => false]);
-        $this->get('/catalog3')->assertOk()
+        $this->get('/')->assertOk()
             ->assertViewHas('homepageBrands', fn ($brands) => $brands->modelKeys() === [$first->id, $last->id])
             ->assertSeeInOrder(['aria-label="Первый —', 'aria-label="Последний —'], false)
             ->assertSee(route('catalog.index', ['brand' => $first->id]), false);
@@ -42,14 +42,14 @@ class HomepageBrandsTest extends TestCase
         $brand = Brand::create(['name' => 'Бренд баннера', 'is_active' => true, 'homepage_enabled' => true,
             'homepage_image_path' => 'brands/homepage/banner.png', 'homepage_show_text' => false,
             'homepage_title' => 'Скрытый заголовок', 'homepage_description' => 'Скрытое описание', 'homepage_url' => '/catalog?category=1']);
-        $this->get('/catalog3')->assertOk()->assertSee('is-image-only', false)
+        $this->get('/')->assertOk()->assertSee('is-image-only', false)
             ->assertSee(Storage::disk('public')->url($brand->homepage_image_path), false)
             ->assertSee('href="/catalog?category=1"', false)->assertSee('aria-label="Бренд баннера — Смотреть товары"', false)
             ->assertDontSee('Скрытый заголовок')->assertDontSee('Скрытое описание');
         $brand->update(['homepage_show_text' => true, 'homepage_button_label' => 'Открыть коллекцию']);
-        $this->get('/catalog3')->assertOk()->assertSee('Скрытый заголовок')->assertSee('Скрытое описание')->assertSee('Открыть коллекцию');
+        $this->get('/')->assertOk()->assertSee('Скрытый заголовок')->assertSee('Скрытое описание')->assertSee('Открыть коллекцию');
         $brand->update(['homepage_enabled' => false]);
-        $this->get('/catalog3')->assertOk()->assertDontSee('id="brands"', false);
+        $this->get('/')->assertOk()->assertDontSee('id="brands"', false);
     }
 
     public function test_admin_can_upload_banner_save_card_and_invalid_settings_are_rejected(): void

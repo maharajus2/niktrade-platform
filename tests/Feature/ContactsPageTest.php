@@ -24,7 +24,7 @@ class ContactsPageTest extends TestCase
             ->assertSee('href="mailto:info@niktrade.ru"', false)->assertSee('href="https://niktrade.ru"', false)
             ->assertSee('aria-current="page"', false)->assertSee('css/contacts.css', false)
             ->assertDontSee('8 (800) 555-35-35');
-        $this->get('/catalog3')->assertOk()->assertSee('href="'.route('contacts').'"', false)
+        $this->get('/')->assertOk()->assertSee('href="'.route('contacts').'"', false)
             ->assertSee(config('company.phone'))->assertDontSee('8 (800) 555-35-35');
     }
 }

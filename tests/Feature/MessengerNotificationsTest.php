@@ -106,11 +106,11 @@ class MessengerNotificationsTest extends TestCase
 
     public function test_alerts_are_in_staff_layouts_but_not_in_guest_pages(): void
     {
-        $this->get('/catalog3')->assertOk()->assertDontSee('id="messenger-alerts"', false);
+        $this->get('/')->assertOk()->assertDontSee('id="messenger-alerts"', false);
         $staff = User::factory()->create();
         $staff->assignRole(Role::findOrCreate('super_admin', 'web'));
         $this->actingAs($staff);
-        foreach (['/catalog3', '/catalog', '/business', '/', '/admin/messenger', '/admin/products'] as $url) {
+        foreach (['/', '/catalog', '/business', '/admin/messenger', '/admin/products'] as $url) {
             $this->get($url)->assertOk()->assertSee('id="messenger-alerts"', false);
         }
     }

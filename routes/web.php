@@ -31,6 +31,7 @@ Route::get('/catalog/categories', [CatalogController::class, 'categories'])->nam
 // Старый адрес пробной страницы: ведём на новую главную магазина.
 Route::get('/catalog2', fn () => redirect()->route('catalog.preview3'))->name('catalog.preview');
 Route::get('/catalog3', [CatalogController::class, 'catalog3'])->name('catalog.preview3');
+Route::view('/catalog3/company', 'shop.company')->name('catalog.company');
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])->name('catalog.show');
 Route::middleware('storefront.feature:sales')->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');

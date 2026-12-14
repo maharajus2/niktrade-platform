@@ -82,9 +82,9 @@
             </div>
 
             <div class="v3-tiles{{ $businessEnabled ? '' : ' is-portal-disabled' }}">
-                <a class="v3-tile is-violet" href="#brands">
-                    <span class="v3-tile-ico">{!! $icon('tag') !!}</span>
-                    <span><strong>Наши бренды</strong><span class="sub">HIBERG и ARVETERA {!! $icon('arrow') !!}</span></span>
+                <a class="v3-tile is-violet" href="{{ route('catalog.company') }}">
+                    <span class="v3-tile-ico">{!! $icon('factory') !!}</span>
+                    <span><strong>Наша компания</strong><span class="sub">О производстве и продукции {!! $icon('arrow') !!}</span></span>
                 </a>
                 <a class="v3-tile is-lav" href="#footer">
                     <span class="v3-tile-ico">{!! $icon('box') !!}</span>

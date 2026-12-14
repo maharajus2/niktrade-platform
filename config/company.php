@@ -11,4 +11,5 @@ return [
     'phone_uri' => '+78001017920',
     'email' => 'info@niktrade.ru',
     'website' => 'https://niktrade.ru',
+    'ozon_url' => 'https://www.ozon.ru/seller/hermes-industry-zavod-proizvoditel/',
 ];

@@ -86,9 +86,12 @@
                     <span class="v3-tile-ico">{!! $icon('factory') !!}</span>
                     <span><strong>Наша компания</strong><span class="sub">О производстве и продукции {!! $icon('arrow') !!}</span></span>
                 </a>
-                <a class="v3-tile is-lav" href="#footer">
-                    <span class="v3-tile-ico">{!! $icon('box') !!}</span>
-                    <span><strong>Доставка по России</strong><span class="sub">Условия и сроки {!! $icon('arrow') !!}</span></span>
+                <a class="v3-tile is-lav" href="{{ config('company.ozon_url') }}" target="_blank" rel="noopener noreferrer">
+                    <img src="{{ asset('images/ozon.png') }}" width="52" height="52" alt="">
+                    <span>
+                        <strong>Купить наши продукты</strong>
+                        <span class="sub">на OZON {!! $icon('arrow') !!}</span>
+                    </span>
                 </a>
                 @if ($businessEnabled)
                 <a class="v3-tile is-mint" href="{{ route('business.home') }}" data-biz-link>

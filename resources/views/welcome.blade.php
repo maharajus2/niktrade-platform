@@ -285,7 +285,7 @@
             <p class="hero-subtitle">Ознакомьтесь с ассортиментом на OZON и оформите заказ уже сейчас. Мы работаем над удобным магазином НИКТРЕЙД прямо на сайте.</p>
 
             <div class="hero-actions">
-                <a href="https://www.ozon.ru/seller/hermes-industry-zavod-proizvoditel/" target="_blank" rel="noopener noreferrer" class="hero-button">Перейти в каталог OZON</a>
+                <a href="{{ config('company.ozon_url') }}" target="_blank" rel="noopener noreferrer" class="hero-button">Перейти в каталог OZON</a>
             </div>
 
             <p class="hero-note">Это временная страница, пока мы готовим полный каталог и карточки товаров. Благодарим за терпение.</p>

@@ -22,7 +22,8 @@ class CatalogCategoriesTest extends TestCase
                 $response->assertSee($category->name)->assertSee(route('catalog.index', ['category' => $category->id]), false);
             }
         }
-        $this->get('/catalog3')->assertSee('data-category-toggle', false)->assertDontSee('data-category-scroll', false);
+        $this->get('/catalog3')->assertSee('data-category-toggle', false)->assertDontSee('data-category-scroll', false)
+            ->assertSee('href="'.route('catalog.categories').'"', false);
         $this->get('/catalog/categories')->assertSee('<h1 id="categories-title">Все категории</h1>', false)->assertDontSee('data-v3-card', false);
     }
 
@@ -39,5 +40,6 @@ class CatalogCategoriesTest extends TestCase
         foreach (['/catalog3', '/catalog/categories'] as $url) {
             $this->get($url)->assertOk()->assertViewHas('categories', fn ($categories) => $categories->modelKeys() === [$first->id, $second->id, $last->id]);
         }
+        $this->get('/catalog3')->assertDontSee('class="v3-category-directory"', false);
     }
 }

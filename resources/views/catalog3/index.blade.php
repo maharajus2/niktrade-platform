@@ -106,6 +106,9 @@
             <div class="v3-head">
                 <h2>Категории</h2>
                 <button type="button" class="v3-category-toggle" data-category-toggle aria-controls="category-tiles" aria-expanded="false" hidden>Все категории</button>
+                @if ($categories->count() > 4)
+                    <a class="v3-category-directory" href="{{ route('catalog.categories') }}">Все категории {!! $icon('arrow') !!}</a>
+                @endif
             </div>
             <div class="v3-cats" id="category-tiles">
                 @foreach ($categories as $category)

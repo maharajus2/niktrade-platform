@@ -16,22 +16,25 @@ class OzonStorefrontLinkTest extends TestCase
     {
         app(StorefrontFeatures::class)->update(false, false);
         $sellerUrl = 'https://www.ozon.ru/seller/hermes-industry-zavod-proizvoditel/';
-        $pages = [
-            '/' => 'Перейти в каталог OZON',
-            '/catalog3' => 'Купить наши продукты на OZON',
-        ];
+        $welcome = HTMLDocument::createFromString($this->get('/')->assertOk()->getContent(), LIBXML_NOERROR);
+        $catalog = HTMLDocument::createFromString($this->get('/catalog3')->assertOk()->getContent(), LIBXML_NOERROR);
 
-        foreach ($pages as $page => $label) {
-            $response = $this->get($page)->assertOk();
-            $document = HTMLDocument::createFromString($response->getContent(), LIBXML_NOERROR);
-            $link = $document->querySelector('a[href="'.$sellerUrl.'"]');
-            $this->assertNotNull($link, "На странице {$page} отсутствует ссылка на продавца OZON.");
-
+        foreach ([
+            [$welcome, '.hero-actions', 'Перейти в каталог OZON'],
+            [$catalog, '.v3-top-row', 'Смотреть на Ozon'],
+            [$catalog, '.v3-tiles', 'Купить наши продукты на OZON'],
+        ] as [$document, $container, $label]) {
+            $link = $document->querySelector($container.' a[href="'.$sellerUrl.'"]');
+            $this->assertNotNull($link, "Отсутствует ссылка «{$label}».");
             $this->assertSame($label, Str::squish($link->textContent));
             $this->assertSame('_blank', $link->getAttribute('target'));
             $rel = preg_split('/\s+/', trim($link->getAttribute('rel')));
             $this->assertContains('noopener', $rel);
             $this->assertContains('noreferrer', $rel);
         }
+
+        $nav = $catalog->querySelector('nav[aria-label="Основная навигация"]');
+        $this->assertNotNull($nav);
+        $this->assertStringNotContainsString('Доставка и оплата', $nav->textContent);
     }
 }

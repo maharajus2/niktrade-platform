@@ -37,6 +37,10 @@
                 <div class="v3-suggest" id="v3Suggest" role="listbox" hidden></div>
             </form>
 
+            <a class="v3-ozon-link" href="{{ config('company.ozon_url') }}" target="_blank" rel="noopener noreferrer">
+                <img src="{{ asset('images/ozon.png') }}" width="28" height="28" alt="">
+                Смотреть на Ozon
+            </a>
             <span class="v3-tool is-city">{!! $icon('pin') !!} Москва</span>
 
             @if ($salesEnabled)<a class="v3-tool is-stack is-user" href="{{ $accountUrl }}">{!! $icon('user') !!}<span>{{ $accountLabel }}</span></a>@endif
@@ -70,7 +74,6 @@
                     <a class="v3-nav-link" href="{{ route('business.home') }}" data-biz-link>{!! $icon('briefcase') !!} Для бизнеса (B2B)</a>
                 @endif
                 <a class="v3-nav-link" href="{{ $shopHomeUrl }}#brands">{!! $icon('tag') !!} Бренды</a>
-                <a class="v3-nav-link" href="#footer">Доставка и оплата</a>
                 <a class="v3-nav-link" href="{{ route('contacts') }}" @if (request()->routeIs('contacts')) aria-current="page" @endif>Контакты</a>
             </nav>
         </div>

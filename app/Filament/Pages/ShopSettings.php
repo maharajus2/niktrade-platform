@@ -2,8 +2,10 @@
 
 namespace App\Filament\Pages;
 
+use App\Models\StorefrontSetting;
 use App\Services\StorefrontFeatures;
 use BackedEnum;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -25,6 +27,8 @@ class ShopSettings extends Page
 
     public ?array $data = [];
 
+    public ?array $productionData = [];
+
     public static function canAccess(): bool
     {
         return auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false;
@@ -34,6 +38,7 @@ class ShopSettings extends Page
     {
         abort_unless(static::canAccess(), 403);
         $this->form->fill($features->values());
+        $this->productionForm->fill(StorefrontSetting::companyProduction());
     }
 
     public function form(Schema $schema): Schema
@@ -56,5 +61,31 @@ class ShopSettings extends Page
         $data = $this->form->getState();
         $features->update((bool) $data['sales_enabled'], (bool) $data['business_enabled']);
         Notification::make()->title('Настройки магазина сохранены')->success()->send();
+    }
+
+    public function productionForm(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Описание производства')
+                ->schema([
+                    Textarea::make('production_title')->label('Заголовок')->rows(2)->required()->maxLength(255),
+                    Textarea::make('production_description')->label('Текст')->rows(7)->required()->maxLength(10000)
+                        ->helperText('Начинайте новый абзац с новой строки.'),
+                ]),
+        ])->statePath('productionData');
+    }
+
+    public function saveProduction(): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $data = $this->productionForm->getState();
+
+        StorefrontSetting::upsert(
+            [['id' => 1, 'sales_enabled' => false, 'business_enabled' => false, ...$data]],
+            ['id'],
+            ['production_title', 'production_description'],
+        );
+
+        Notification::make()->title('Описание производства сохранено')->success()->send();
     }
 }

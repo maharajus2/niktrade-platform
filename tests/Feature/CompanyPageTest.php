@@ -2,8 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Filament\Pages\ShopSettings;
+use App\Models\User;
 use App\Services\StorefrontFeatures;
+use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Spatie\Permission\Models\Role;
 use Tests\TestCase;
 
 class CompanyPageTest extends TestCase
@@ -22,10 +27,44 @@ class CompanyPageTest extends TestCase
             ], false)
             ->assertSee('href="'.$home.'#brands"', false);
 
-        $this->get('/catalog3/company')->assertOk()
+        $this->get('/catalog3/company?utm_source=legacy')
+            ->assertStatus(301)->assertRedirect('/company?utm_source=legacy');
+
+        $this->get('/company')->assertOk()
             ->assertSeeText('Наша компания')
+            ->assertSeeText('Наша лаборатория и производство находятся в Обнинске')
             ->assertSeeText('HIBERG')
             ->assertSeeText('SIA')
             ->assertSee('href="'.$home.'"', false);
+    }
+
+    public function test_admin_can_edit_production_copy_independently_of_storefront_features(): void
+    {
+        app(StorefrontFeatures::class)->update(false, true);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+        $this->actingAs($admin);
+
+        Livewire::test(ShopSettings::class)
+            ->fillForm(['production_title' => ''], 'productionForm')
+            ->call('saveProduction')
+            ->assertHasFormErrors(['production_title' => 'required'], 'productionForm')
+            ->fillForm([
+                'production_title' => 'Наш завод',
+                'production_description' => "Первый абзац\n<strong>Второй абзац</strong>",
+            ], 'productionForm')
+            ->call('saveProduction')
+            ->assertHasNoFormErrors([], 'productionForm');
+
+        $this->assertDatabaseHas('storefront_settings', [
+            'id' => 1,
+            'sales_enabled' => false,
+            'business_enabled' => true,
+        ]);
+        $this->get('/company')->assertOk()
+            ->assertSeeText('Наш завод')
+            ->assertSee('<p>Первый абзац</p>', false)
+            ->assertSee('<p>&lt;strong&gt;Второй абзац&lt;/strong&gt;</p>', false);
     }
 }

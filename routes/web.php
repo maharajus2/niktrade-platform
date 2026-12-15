@@ -9,6 +9,7 @@ use App\Http\Controllers\BusinessRequestController;
 use App\Http\Controllers\CartController;
 use App\Http\Controllers\CatalogController;
 use App\Http\Controllers\CheckoutController;
+use App\Http\Controllers\CompanyController;
 use App\Http\Controllers\CustomerAccountController;
 use App\Http\Controllers\CustomerAddressController;
 use App\Http\Controllers\CustomerAuthController;
@@ -29,7 +30,8 @@ Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index
 Route::get('/catalog/categories', [CatalogController::class, 'categories'])->name('catalog.categories');
 Route::get('/catalog2', fn (Request $request) => redirect(url()->query('/', $request->query())))->name('catalog.preview');
 Route::get('/catalog3', fn (Request $request) => redirect(url()->query('/', $request->query()), 301));
-Route::view('/catalog3/company', 'shop.company')->name('catalog.company');
+Route::get('/company', CompanyController::class)->name('catalog.company');
+Route::get('/catalog3/company', fn (Request $request) => redirect(url()->query(route('catalog.company'), $request->query()), 301));
 Route::get('/catalog/{product}', [CatalogController::class, 'show'])->name('catalog.show');
 Route::middleware('storefront.feature:sales')->group(function () {
     Route::get('/cart', [CartController::class, 'index'])->name('cart.index');

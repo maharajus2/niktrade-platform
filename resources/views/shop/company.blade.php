@@ -29,10 +29,11 @@
         </header>
 
         <section class="company-production" aria-labelledby="production-title">
-            <h2 id="production-title">От разработки формулы<br> до выпуска</h2>
+            <h2 id="production-title">{!! nl2br(e($production['production_title'])) !!}</h2>
             <div>
-                <p>Наша лаборатория и производство находятся в Обнинске, в 110&nbsp;км от Москвы. Здесь мы создаём средства для дома и концентраты для профессиональной уборки. При разработке учитываем запросы партнёров из разных регионов.</p>
-                <p>Для бытовых средств подбираем ненавязчивые отдушки, а в составы для мытья посуды добавляем натуральные экстракты.</p>
+                @foreach (preg_split('/\R+/u', $production['production_description'], -1, PREG_SPLIT_NO_EMPTY) as $paragraph)
+                    <p>{{ $paragraph }}</p>
+                @endforeach
                 <a class="company-contact" href="{{ route('contacts') }}">Адрес производства и контакты {!! \App\Support\ShopIcons::svg('arrow') !!}</a>
             </div>
         </section>

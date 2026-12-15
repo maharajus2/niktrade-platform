@@ -15,6 +15,7 @@ use App\Models\User;
 use App\Services\StorefrontFeatures;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
@@ -141,6 +142,52 @@ class StorefrontFeaturesTest extends TestCase
         $this->actingAs(User::factory()->create());
         Livewire::test(ShopSettings::class)->assertForbidden();
         $this->assertTrue(StorefrontSetting::findOrFail(1)->sales_enabled);
+    }
+
+    public function test_admin_can_replace_and_reset_storefront_branding(): void
+    {
+        Storage::fake('public');
+        $this->features(false, true);
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+        $this->actingAs($admin);
+
+        $logo = file_get_contents(public_path('images/logont.png'));
+        $icon = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jR1sAAAAASUVORK5CYII=');
+        Livewire::test(ShopSettings::class)
+            ->fillForm(['favicon_path' => UploadedFile::fake()->createWithContent('wide.png', $logo)], 'brandingForm')
+            ->call('saveBranding')
+            ->assertHasFormErrors(['favicon_path'], 'brandingForm');
+
+        Livewire::test(ShopSettings::class)
+            ->fillForm([
+                'logo_path' => UploadedFile::fake()->createWithContent('logo.png', $logo),
+                'favicon_path' => UploadedFile::fake()->createWithContent('icon.png', $icon),
+            ], 'brandingForm')
+            ->call('saveBranding')
+            ->assertHasNoFormErrors([], 'brandingForm');
+
+        $settings = StorefrontSetting::findOrFail(1);
+        $disk = Storage::disk('public');
+        $disk->assertExists([$settings->logo_path, $settings->favicon_path]);
+        $this->assertFalse($settings->sales_enabled);
+        $this->assertTrue($settings->business_enabled);
+
+        foreach (['/', '/business'] as $page) {
+            $this->get($page)->assertOk()
+                ->assertSee('src="'.$disk->url($settings->logo_path).'"', false)
+                ->assertSee('rel="icon" type="image/png" href="'.$disk->url($settings->favicon_path).'"', false);
+        }
+
+        Livewire::test(ShopSettings::class)
+            ->fillForm(['logo_path' => null, 'favicon_path' => null], 'brandingForm')
+            ->call('saveBranding')
+            ->assertHasNoFormErrors([], 'brandingForm');
+
+        $this->get('/')->assertOk()
+            ->assertSee(asset('images/logont.png'))
+            ->assertDontSee('rel="icon"', false);
     }
 
     public function test_missing_settings_row_fails_closed(): void

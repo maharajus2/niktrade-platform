@@ -15,6 +15,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'НИКТРЕЙД')</title>
+    @if ($storefrontFaviconUrl)
+        <link rel="icon" type="image/png" href="{{ $storefrontFaviconUrl }}">
+    @endif
     @if (trim($__env->yieldContent('meta_description', $defaultMetaDescription)) !== '')
         <meta name="description" content="@yield('meta_description', $defaultMetaDescription)">
     @endif
@@ -28,7 +31,7 @@
     <div class="v3-top">
         <div class="v3-container v3-top-row">
             <a class="v3-logo" href="{{ $shopHomeUrl }}" aria-label="НИКТРЕЙД, главная">
-                <img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД">
+                <img src="{{ $storefrontLogoUrl }}" alt="НИКТРЕЙД">
             </a>
 
             <form class="v3-search" role="search" method="GET" action="{{ route('catalog.index') }}" data-v3-search data-suggest-url="{{ route('search.suggest') }}">
@@ -106,7 +109,7 @@
 <div class="v3-sticky" data-v3-sticky aria-hidden="true">
     <div class="v3-container v3-sticky-row">
         <a class="v3-sticky-logo" href="{{ $shopHomeUrl }}" aria-label="НИКТРЕЙД, главная" tabindex="-1">
-            <img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД">
+            <img src="{{ $storefrontLogoUrl }}" alt="НИКТРЕЙД">
         </a>
 
         <form class="v3-search" role="search" method="GET" action="{{ route('catalog.index') }}" data-v3-search data-suggest-url="{{ route('search.suggest') }}">
@@ -129,7 +132,7 @@
     <div class="v3-container">
         <div class="v3-footer-grid{{ $businessEnabled ? '' : ' is-portal-disabled' }}">
             <div>
-                <a class="v3-logo" href="{{ $shopHomeUrl }}" aria-label="НИКТРЕЙД, главная"><img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД"></a>
+                <a class="v3-logo" href="{{ $shopHomeUrl }}" aria-label="НИКТРЕЙД, главная"><img src="{{ $storefrontLogoUrl }}" alt="НИКТРЕЙД"></a>
                 <a class="v3-phone" href="tel:{{ config('company.phone_uri') }}">{{ config('company.phone') }}</a>
                 <a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a>
             </div>

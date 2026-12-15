@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Forms\SiteImageUpload;
 use App\Filament\Schemas\CompanyPageForm;
 use App\Models\StorefrontSetting;
 use App\Services\StorefrontFeatures;
@@ -32,6 +33,8 @@ class ShopSettings extends Page
 
     public ?array $companyData = [];
 
+    public ?array $brandingData = [];
+
     public static function canAccess(): bool
     {
         return auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false;
@@ -41,9 +44,10 @@ class ShopSettings extends Page
     {
         abort_unless(static::canAccess(), 403);
         $this->form->fill($features->values());
-        $settings = StorefrontSetting::find(1) ?? new StorefrontSetting;
+        $settings = $features->settings();
         $this->productionForm->fill($settings->companyProduction());
         $this->companyForm->fill($settings->companyPage());
+        $this->brandingForm->fill($settings->only(['logo_path', 'favicon_path']));
     }
 
     public function form(Schema $schema): Schema
@@ -66,6 +70,32 @@ class ShopSettings extends Page
         $data = $this->form->getState();
         $features->update((bool) $data['sales_enabled'], (bool) $data['business_enabled']);
         Notification::make()->title('Настройки магазина сохранены')->success()->send();
+    }
+
+    public function brandingForm(Schema $schema): Schema
+    {
+        return $schema->components([
+            Section::make('Логотип и иконка сайта')
+                ->schema([
+                    SiteImageUpload::make('logo_path', 'branding/logo')
+                        ->label('Логотип сайта')->maxSize(2048)->imagePreviewHeight('100')
+                        ->helperText('Рекомендуется 1187 × 290 px или пропорция около 4:1. WebP, PNG или JPG, до 2 МБ. Для прозрачного фона используйте WebP или PNG. Пустое поле возвращает исходный логотип.'),
+                    SiteImageUpload::make('favicon_path', 'branding/favicon')
+                        ->label('Иконка вкладки (favicon)')->acceptedFileTypes(['image/png'])->maxSize(512)
+                        ->rules(['dimensions:ratio=1/1'])->imagePreviewHeight('100')
+                        ->helperText('Квадратный PNG, рекомендуется 64 × 64 px, до 512 КБ. Пустое поле сбрасывает иконку.'),
+                ])->columns(2),
+        ])->statePath('brandingData');
+    }
+
+    public function saveBranding(StorefrontFeatures $features): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $data = $this->brandingForm->getState();
+
+        $features->updateBranding($data['logo_path'], $data['favicon_path']);
+
+        Notification::make()->title('Логотип и иконка сохранены')->success()->send();
     }
 
     public function productionForm(Schema $schema): Schema

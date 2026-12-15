@@ -2,6 +2,7 @@
 
 namespace App\Filament\Schemas;
 
+use App\Filament\Forms\SiteImageUpload;
 use App\Support\UploadLimits;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
@@ -9,8 +10,6 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Illuminate\Support\Str;
-use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
 
 class CompanyPageForm
 {
@@ -57,16 +56,9 @@ class CompanyPageForm
 
     private static function image(string $name, string $label, string $hint, ?string $directory = null): FileUpload
     {
-        $directory = 'company/'.($directory ?? $name);
-        $pathPattern = '~\A'.preg_quote($directory, '~').'/[a-zA-Z0-9]{26}\.(?:jpg|jpeg|png|webp)\z~';
-
-        return FileUpload::make($name)
+        return SiteImageUpload::make($name, 'company/'.($directory ?? $name))
             ->label($label)
-            ->disk('public')->directory($directory)->visibility('public')
-            ->image()->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
             ->maxSize(UploadLimits::IMAGE_MAX_KILOBYTES)
-            ->getUploadedFileNameForStorageUsing(fn (TemporaryUploadedFile $file): string => Str::ulid().'.'.$file->guessExtension())
-            ->preventFilePathTampering(allowFilePathUsing: fn (string $file): bool => preg_match($pathPattern, $file) === 1)
             ->imagePreviewHeight('150')
             ->helperText("Рекомендуется {$hint} WebP, JPG или PNG, до 15 МБ. Пустое поле возвращает исходное изображение.");
     }

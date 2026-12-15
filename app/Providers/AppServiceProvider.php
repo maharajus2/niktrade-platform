@@ -11,6 +11,7 @@ use App\View\Composers\BusinessLayoutComposer;
 use App\View\Composers\ShopLayoutComposer;
 use Filament\Forms\Components\FileUpload;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Livewire\Features\SupportFileUploads\FileUploadController;
@@ -41,6 +42,15 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.shop', ShopLayoutComposer::class);
         View::composer('layouts.business', BusinessLayoutComposer::class);
+        View::composer(['layouts.shop', 'layouts.business'], function ($view): void {
+            $settings = app(StorefrontFeatures::class)->settings();
+            $disk = Storage::disk('public');
+
+            $view->with([
+                'storefrontLogoUrl' => $settings->logo_path ? $disk->url($settings->logo_path) : asset('images/logont.png'),
+                'storefrontFaviconUrl' => $settings->favicon_path ? $disk->url($settings->favicon_path) : null,
+            ]);
+        });
         View::composer(['layouts.*', 'catalog3.*', 'catalog.*', 'business.*', 'shop.partials.product-card'], function ($view): void {
             $features = app(StorefrontFeatures::class);
             $view->with(['salesEnabled' => $features->salesEnabled(), 'businessEnabled' => $features->businessEnabled()]);

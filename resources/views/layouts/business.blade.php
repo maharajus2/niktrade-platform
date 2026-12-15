@@ -13,6 +13,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', 'Портал для бизнеса — НИКТРЕЙД')</title>
+    @if ($storefrontFaviconUrl)
+        <link rel="icon" type="image/png" href="{{ $storefrontFaviconUrl }}">
+    @endif
     <meta name="description" content="@yield('meta_description', $defaultMetaDescription)">
     <link rel="stylesheet" href="{{ asset('css/home-v3.css') }}?v={{ filemtime(public_path('css/home-v3.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/business.css') }}?v={{ filemtime(public_path('css/business.css')) }}">
@@ -24,7 +27,7 @@
     <div class="v3-top">
         <div class="v3-container biz-top-row">
             <a class="v3-logo" href="{{ route('business.home') }}" aria-label="НИКТРЕЙД, портал для бизнеса">
-                <img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД">
+                <img src="{{ $storefrontLogoUrl }}" alt="НИКТРЕЙД">
             </a>
 
             <span class="biz-badge">Портал корпоративных клиентов</span>
@@ -73,7 +76,7 @@
     <div class="v3-container">
         <div class="v3-footer-grid">
             <div>
-                <a class="v3-logo" href="{{ route('business.home') }}" aria-label="НИКТРЕЙД, портал для бизнеса"><img src="{{ asset('images/logont.png') }}" alt="НИКТРЕЙД"></a>
+                <a class="v3-logo" href="{{ route('business.home') }}" aria-label="НИКТРЕЙД, портал для бизнеса"><img src="{{ $storefrontLogoUrl }}" alt="НИКТРЕЙД"></a>
                 <a class="v3-phone" href="tel:{{ config('company.phone_uri') }}">{{ config('company.phone') }}</a>
                 <a href="mailto:{{ config('company.email') }}">{{ config('company.email') }}</a>
             </div>

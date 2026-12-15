@@ -6,19 +6,21 @@ use App\Models\StorefrontSetting;
 
 class StorefrontFeatures
 {
-    private ?array $values = null;
+    private ?StorefrontSetting $settings = null;
+
+    public function settings(): StorefrontSetting
+    {
+        return $this->settings ??= StorefrontSetting::find(1) ?? new StorefrontSetting;
+    }
 
     public function values(): array
     {
-        if ($this->values === null) {
-            $settings = StorefrontSetting::find(1);
-            $this->values = [
-                'sales_enabled' => $settings?->sales_enabled ?? false,
-                'business_enabled' => $settings?->business_enabled ?? false,
-            ];
-        }
+        $settings = $this->settings();
 
-        return $this->values;
+        return [
+            'sales_enabled' => $settings->sales_enabled ?? false,
+            'business_enabled' => $settings->business_enabled ?? false,
+        ];
     }
 
     public function salesEnabled(): bool
@@ -33,9 +35,24 @@ class StorefrontFeatures
 
     public function update(bool $sales, bool $business): void
     {
-        $settings = StorefrontSetting::updateOrCreate(['id' => 1], [
+        $this->settings = StorefrontSetting::updateOrCreate(['id' => 1], [
             'sales_enabled' => $sales, 'business_enabled' => $business,
         ]);
-        $this->values = ['sales_enabled' => $settings->sales_enabled, 'business_enabled' => $settings->business_enabled];
+    }
+
+    public function updateBranding(?string $logo, ?string $favicon): void
+    {
+        StorefrontSetting::upsert(
+            [[
+                'id' => 1,
+                'sales_enabled' => false,
+                'business_enabled' => false,
+                'logo_path' => $logo,
+                'favicon_path' => $favicon,
+            ]],
+            ['id'],
+            ['logo_path', 'favicon_path'],
+        );
+        $this->settings = null;
     }
 }

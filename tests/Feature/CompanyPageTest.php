@@ -3,10 +3,13 @@
 namespace Tests\Feature;
 
 use App\Filament\Pages\ShopSettings;
+use App\Models\StorefrontSetting;
 use App\Models\User;
 use App\Services\StorefrontFeatures;
 use Filament\Facades\Filament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -66,5 +69,48 @@ class CompanyPageTest extends TestCase
             ->assertSeeText('Наш завод')
             ->assertSee('<p>Первый абзац</p>', false)
             ->assertSee('<p>&lt;strong&gt;Второй абзац&lt;/strong&gt;</p>', false);
+    }
+
+    public function test_admin_can_edit_and_clear_company_page_images(): void
+    {
+        Storage::fake('public');
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+        $admin = User::factory()->create();
+        $admin->assignRole(Role::findOrCreate('admin', 'web'));
+        $this->actingAs($admin);
+
+        Livewire::test(ShopSettings::class)
+            ->fillForm([
+                'title' => 'О нашей компании',
+                'intro' => 'Вступление с <кавычками> и "текстом".',
+                'laboratory_image' => UploadedFile::fake()->createWithContent(
+                    'laboratory.webp',
+                    file_get_contents(public_path('images/company/laboratory.webp')),
+                ),
+                'sia.title' => 'Новая карточка SIA',
+            ], 'companyForm')
+            ->call('saveCompany')
+            ->assertHasNoFormErrors([], 'companyForm');
+
+        $content = StorefrontSetting::findOrFail(1)->company_page_content;
+        $image = $content['laboratory_image'];
+        $this->assertMatchesRegularExpression('~^company/laboratory_image/[a-zA-Z0-9]{26}\.webp$~', $image);
+        Storage::disk('public')->assertExists($image);
+
+        $this->get('/company')->assertOk()
+            ->assertSeeText('О нашей компании')
+            ->assertSeeText('Новая карточка SIA')
+            ->assertSee('Вступление с &lt;кавычками&gt; и &quot;текстом&quot;.', false)
+            ->assertSee(Storage::disk('public')->url($image))
+            ->assertSee(asset('images/company/production.webp'));
+
+        Livewire::test(ShopSettings::class)
+            ->call('saveCompany')
+            ->assertHasNoFormErrors([], 'companyForm')
+            ->fillForm(['laboratory_image' => null], 'companyForm')
+            ->call('saveCompany')
+            ->assertHasNoFormErrors([], 'companyForm');
+
+        $this->get('/company')->assertOk()->assertSee(asset('images/company/laboratory.webp'));
     }
 }

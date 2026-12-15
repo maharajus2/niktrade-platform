@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages;
 
+use App\Filament\Schemas\CompanyPageForm;
 use App\Models\StorefrontSetting;
 use App\Services\StorefrontFeatures;
 use BackedEnum;
@@ -29,6 +30,8 @@ class ShopSettings extends Page
 
     public ?array $productionData = [];
 
+    public ?array $companyData = [];
+
     public static function canAccess(): bool
     {
         return auth()->user()?->hasAnyRole(['super_admin', 'admin']) ?? false;
@@ -38,7 +41,9 @@ class ShopSettings extends Page
     {
         abort_unless(static::canAccess(), 403);
         $this->form->fill($features->values());
-        $this->productionForm->fill(StorefrontSetting::companyProduction());
+        $settings = StorefrontSetting::find(1) ?? new StorefrontSetting;
+        $this->productionForm->fill($settings->companyProduction());
+        $this->companyForm->fill($settings->companyPage());
     }
 
     public function form(Schema $schema): Schema
@@ -87,5 +92,29 @@ class ShopSettings extends Page
         );
 
         Notification::make()->title('Описание производства сохранено')->success()->send();
+    }
+
+    public function companyForm(Schema $schema): Schema
+    {
+        return CompanyPageForm::configure($schema)->statePath('companyData');
+    }
+
+    public function saveCompany(): void
+    {
+        abort_unless(static::canAccess(), 403);
+        $data = $this->companyForm->getState();
+
+        StorefrontSetting::upsert(
+            [[
+                'id' => 1,
+                'sales_enabled' => false,
+                'business_enabled' => false,
+                'company_page_content' => json_encode($data, JSON_THROW_ON_ERROR | JSON_UNESCAPED_UNICODE),
+            ]],
+            ['id'],
+            ['company_page_content'],
+        );
+
+        Notification::make()->title('Страница компании сохранена')->success()->send();
     }
 }

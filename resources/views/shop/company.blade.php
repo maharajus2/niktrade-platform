@@ -1,7 +1,7 @@
 @extends('layouts.shop')
 
-@section('title', 'Наша компания — НИКТРЕЙД')
-@section('meta_description', 'Как НИКТРЕЙД разрабатывает и выпускает бытовую и профессиональную химию в Обнинске. Собственная лаборатория, средства HIBERG и уход за одеждой SIA.')
+@section('title', e($company['title']).' — НИКТРЕЙД')
+@section('meta_description', e(\Illuminate\Support\Str::limit($company['intro'], 160)))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/company.css') }}?v={{ filemtime(public_path('css/company.css')) }}">
@@ -12,19 +12,19 @@
         <nav class="company-crumbs" aria-label="Хлебные крошки">
             <a href="{{ route('catalog.preview3') }}">Главная</a>
             <span aria-hidden="true">/</span>
-            <span aria-current="page">Наша компания</span>
+            <span aria-current="page">{{ $company['title'] }}</span>
         </nav>
 
         <header class="company-intro">
             <div class="company-intro-copy">
-                <span class="company-location">{!! \App\Support\ShopIcons::svg('pin') !!} Обнинск, Калужская область</span>
-                <h1 id="company-title">Наша компания</h1>
-                <p>НИКТРЕЙД разрабатывает и выпускает бытовую и профессиональную химию. Мы хотим, чтобы уборка занимала меньше времени, а средства для ежедневного ухода оставались доступными.</p>
-                <a class="v3-btn" href="{{ route('catalog.index') }}">Перейти в каталог {!! \App\Support\ShopIcons::svg('arrow') !!}</a>
+                <span class="company-location">{!! \App\Support\ShopIcons::svg('pin') !!} {{ $company['location'] }}</span>
+                <h1 id="company-title">{{ $company['title'] }}</h1>
+                <p>{{ $company['intro'] }}</p>
+                <a class="v3-btn" href="{{ route('catalog.index') }}">{{ $company['catalog_label'] }} {!! \App\Support\ShopIcons::svg('arrow') !!}</a>
             </div>
             <div class="company-photos">
-                <img src="{{ asset('images/company/laboratory.webp') }}" width="697" height="790" alt="Работа с образцами в лаборатории">
-                <img src="{{ asset('images/company/production.webp') }}" width="698" height="790" alt="Канистры на производственной линии">
+                <img src="{{ isset($company['laboratory_image']) ? Storage::disk('public')->url($company['laboratory_image']) : asset('images/company/laboratory.webp') }}" width="697" height="790" alt="{{ $company['laboratory_alt'] }}">
+                <img src="{{ isset($company['production_image']) ? Storage::disk('public')->url($company['production_image']) : asset('images/company/production.webp') }}" width="698" height="790" alt="{{ $company['production_alt'] }}">
             </div>
         </header>
 
@@ -39,37 +39,26 @@
         </section>
 
         <section aria-labelledby="company-products-title">
-            <h2 id="company-products-title">Средства HIBERG и SIA</h2>
+            <h2 id="company-products-title">{{ $company['brands_title'] }}</h2>
             <div class="company-ranges">
-                <section class="company-range company-hiberg">
-                    <img class="company-wordmark" src="{{ asset('images/company/hiberg.webp') }}" width="480" height="158" alt="HIBERG" loading="lazy">
-                    <h3>Для дома и профессиональной уборки</h3>
-                    <p>Мы подбираем составы HIBERG так, чтобы они справлялись с загрязнениями, бережно очищали поверхности и экономно расходовались.</p>
-                    <details>
-                        <summary>Что означает HIBERG</summary>
-                        <dl>
-                            <dt lang="en">Hygiene</dt><dd>Гигиена и безопасность</dd>
-                            <dt lang="en">Innovative</dt><dd>Новые формулы</dd>
-                            <dt lang="en">Brilliance</dt><dd>Блеск поверхностей</dd>
-                            <dt lang="en">Effective</dt><dd>Эффективная уборка</dd>
-                            <dt lang="en">Reasonable</dt><dd>Бережный уход и разумный расход</dd>
-                            <dt lang="en">Guarantee</dt><dd>Гарантия результата</dd>
-                        </dl>
-                    </details>
-                </section>
-                <section class="company-range company-sia">
-                    <img class="company-wordmark" src="{{ asset('images/company/sia.webp') }}" width="387" height="180" alt="SIA" loading="lazy">
-                    <h3>Для стирки и ухода за одеждой</h3>
-                    <p>В составе SIA семь энзимов, которые помогают удалять сложные пятна даже в холодной воде. После стирки вещи сохраняют мягкость и цвет, а на ткани остаётся аромат парфюмерной композиции.</p>
-                    <details>
-                        <summary>Что означает SIA</summary>
-                        <dl>
-                            <dt lang="en">Softness</dt><dd>Мягкость ткани после стирки</dd>
-                            <dt lang="en">Intelligent</dt><dd>Формула с семью энзимами</dd>
-                            <dt lang="en">Aroma</dt><dd>Парфюмерные композиции</dd>
-                        </dl>
-                    </details>
-                </section>
+                @foreach (['hiberg' => [480, 158], 'sia' => [387, 180]] as $key => [$width, $height])
+                    @php($brand = $company[$key])
+                    <section class="company-range company-{{ $key }}">
+                        <img class="company-wordmark" src="{{ isset($brand['logo']) ? Storage::disk('public')->url($brand['logo']) : asset('images/company/'.$key.'.webp') }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $brand['logo_alt'] }}" loading="lazy">
+                        <h3>{{ $brand['title'] }}</h3>
+                        <p>{{ $brand['description'] }}</p>
+                        @if ($brand['details'])
+                            <details>
+                                <summary>{{ $brand['details_title'] }}</summary>
+                                <dl>
+                                    @foreach ($brand['details'] as $detail)
+                                        <dt lang="en">{{ $detail['term'] }}</dt><dd>{{ $detail['meaning'] }}</dd>
+                                    @endforeach
+                                </dl>
+                            </details>
+                        @endif
+                    </section>
+                @endforeach
             </div>
         </section>
     </article>

@@ -30,7 +30,7 @@
 
 .company-intro {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     overflow: hidden;
     border-radius: 22px;
     background: linear-gradient(120deg, #121d4b, #303790 68%);
@@ -55,7 +55,7 @@
     line-height: 1.05;
 }
 
-.company-intro p {
+.company-intro .company-copy {
     max-width: 48ch;
     margin: 0 0 26px;
     color: #eaecfc;
@@ -63,10 +63,17 @@
     line-height: 1.6;
 }
 
+.company-intro .v3-btn { max-width: 100%; }
+.company-intro .v3-btn svg { flex: none; }
+
 .company-photos {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
     gap: 3px;
+    contain: size;
+    min-height: clamp(300px, 31.5vw, 454px);
+    max-height: 560px;
     background: var(--bg);
 }
 
@@ -86,14 +93,14 @@
 
 .company-production {
     display: grid;
-    grid-template-columns: .8fr 1.2fr;
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
     gap: clamp(20px, 5vw, 80px);
     margin: clamp(32px, 5vw, 72px) 0;
     padding-bottom: clamp(24px, 4vw, 56px);
     border-bottom: 1px solid var(--line);
 }
 
-.company-production p {
+.company-production .company-copy {
     max-width: 68ch;
     margin: 0 0 12px;
     font-size: clamp(16px, 1.25vw, 18px);
@@ -145,7 +152,7 @@
     line-height: 1.25;
 }
 
-.company-range p,
+.company-range .company-copy,
 .company-range dl {
     margin: 0;
     color: #edf0f5;
@@ -159,7 +166,17 @@
     border-top: 1px solid #ffffff40;
 }
 
-.company-range p { padding-bottom: 20px; }
+.company-range .company-copy { padding-bottom: 20px; }
+
+.company-copy p,
+.company-copy ul,
+.company-copy ol { margin: 0; }
+.company-copy > * + *,
+.company-copy li > * + * { margin-top: .75em; }
+.company-copy li + li { margin-top: .25em; }
+.company-copy ul,
+.company-copy ol { padding-inline-start: 1.5em; }
+.company-copy a { color: inherit; text-decoration: underline; }
 
 .company-range summary {
     width: fit-content;
@@ -174,7 +191,7 @@
 
 .company-range dl {
     display: grid;
-    grid-template-columns: auto 1fr;
+    grid-template-columns: fit-content(40%) minmax(0, 1fr);
     gap: 6px 20px;
     margin-top: 12px;
 }
@@ -187,7 +204,7 @@
     .company-production,
     .company-ranges { grid-template-columns: minmax(0, 1fr); }
     .company-intro-copy { padding: 28px 24px; }
-    .company-photos { height: clamp(180px, 48vw, 320px); }
+    .company-photos { min-height: 0; height: clamp(180px, 48vw, 320px); }
     .company-photos img { object-position: center 43%; }
     .company-production h2 br { display: none; }
     .company-ranges { margin-top: 18px; }

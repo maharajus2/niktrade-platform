@@ -1,7 +1,14 @@
 @extends('layouts.shop')
 
-@section('title', e($company['title']).' — НИКТРЕЙД')
-@section('meta_description', e(\Illuminate\Support\Str::limit($company['intro'], 160)))
+@php
+    use App\Support\CompanyCopy;
+    use Illuminate\Support\Str;
+
+    $introHtml = CompanyCopy::html($company['intro'], $company['intro_html'] ?? null);
+@endphp
+
+@section('title', $company['title'].' — НИКТРЕЙД')
+@section('meta_description', Str::limit(Str::squish($company['intro']), 160))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('css/company.css') }}?v={{ filemtime(public_path('css/company.css')) }}">
@@ -19,7 +26,7 @@
             <div class="company-intro-copy">
                 <span class="company-location">{!! \App\Support\ShopIcons::svg('pin') !!} {{ $company['location'] }}</span>
                 <h1 id="company-title">{{ $company['title'] }}</h1>
-                <p>{{ $company['intro'] }}</p>
+                <div class="company-copy">{!! $introHtml !!}</div>
                 <a class="v3-btn" href="{{ route('catalog.index') }}">{{ $company['catalog_label'] }} {!! \App\Support\ShopIcons::svg('arrow') !!}</a>
             </div>
             <div class="company-photos">
@@ -31,9 +38,7 @@
         <section class="company-production" aria-labelledby="production-title">
             <h2 id="production-title">{!! nl2br(e($production['production_title'])) !!}</h2>
             <div>
-                @foreach (preg_split('/\R+/u', $production['production_description'], -1, PREG_SPLIT_NO_EMPTY) as $paragraph)
-                    <p>{{ $paragraph }}</p>
-                @endforeach
+                <div class="company-copy">{!! CompanyCopy::html($production['production_description'], $production['production_description_html']) !!}</div>
                 <a class="company-contact" href="{{ route('contacts') }}">Адрес производства и контакты {!! \App\Support\ShopIcons::svg('arrow') !!}</a>
             </div>
         </section>
@@ -46,7 +51,7 @@
                     <section class="company-range company-{{ $key }}">
                         <img class="company-wordmark" src="{{ isset($brand['logo']) ? Storage::disk('public')->url($brand['logo']) : asset('images/company/'.$key.'.webp') }}" width="{{ $width }}" height="{{ $height }}" alt="{{ $brand['logo_alt'] }}" loading="lazy">
                         <h3>{{ $brand['title'] }}</h3>
-                        <p>{{ $brand['description'] }}</p>
+                        <div class="company-copy">{!! CompanyCopy::html($brand['description'], $brand['description_html'] ?? null) !!}</div>
                         @if ($brand['details'])
                             <details>
                                 <summary>{{ $brand['details_title'] }}</summary>

@@ -43,19 +43,25 @@ class CompanyPageTest extends TestCase
 
     public function test_admin_can_edit_production_copy_independently_of_storefront_features(): void
     {
-        app(StorefrontFeatures::class)->update(false, true);
         Filament::setCurrentPanel(Filament::getPanel('admin'));
         $admin = User::factory()->create();
         $admin->assignRole(Role::findOrCreate('admin', 'web'));
         $this->actingAs($admin);
 
+        StorefrontSetting::whereKey(1)->update([
+            'production_description' => "Первый абзац\n<strong>Обычный текст</strong>",
+        ]);
+        app(StorefrontFeatures::class)->update(false, true);
+        $this->get('/company')->assertOk()->assertSee('<p>&lt;strong&gt;Обычный текст&lt;/strong&gt;</p>', false);
+
         Livewire::test(ShopSettings::class)
+            ->assertFormSet(['production_description' => '<p>Первый абзац</p><p>&lt;strong&gt;Обычный текст&lt;/strong&gt;</p>'], 'productionForm')
             ->fillForm(['production_title' => ''], 'productionForm')
             ->call('saveProduction')
             ->assertHasFormErrors(['production_title' => 'required'], 'productionForm')
             ->fillForm([
                 'production_title' => 'Наш завод',
-                'production_description' => "Первый абзац\n<strong>Второй абзац</strong>",
+                'production_description' => '<p style="width: 8000px">Первый абзац</p><ul><li><strong>Второй абзац</strong></li></ul>',
             ], 'productionForm')
             ->call('saveProduction')
             ->assertHasNoFormErrors([], 'productionForm');
@@ -64,11 +70,13 @@ class CompanyPageTest extends TestCase
             'id' => 1,
             'sales_enabled' => false,
             'business_enabled' => true,
+            'production_description' => "Первый абзац\nВторой абзац",
         ]);
         $this->get('/company')->assertOk()
             ->assertSeeText('Наш завод')
             ->assertSee('<p>Первый абзац</p>', false)
-            ->assertSee('<p>&lt;strong&gt;Второй абзац&lt;/strong&gt;</p>', false);
+            ->assertSee('<ul><li><p><strong>Второй абзац</strong></p></li></ul>', false)
+            ->assertDontSee('width: 8000px', false);
     }
 
     public function test_admin_can_edit_and_clear_company_page_images(): void
@@ -82,7 +90,7 @@ class CompanyPageTest extends TestCase
         Livewire::test(ShopSettings::class)
             ->fillForm([
                 'title' => 'О нашей компании',
-                'intro' => 'Вступление с <кавычками> и "текстом".',
+                'intro' => '<p>Вступление с &lt;кавычками&gt; и "текстом".</p>',
                 'laboratory_image' => UploadedFile::fake()->createWithContent(
                     'laboratory.webp',
                     file_get_contents(public_path('images/company/laboratory.webp')),
@@ -100,7 +108,7 @@ class CompanyPageTest extends TestCase
         $this->get('/company')->assertOk()
             ->assertSeeText('О нашей компании')
             ->assertSeeText('Новая карточка SIA')
-            ->assertSee('Вступление с &lt;кавычками&gt; и &quot;текстом&quot;.', false)
+            ->assertSee('<meta name="description" content="Вступление с &lt;кавычками&gt; и &quot;текстом&quot;.">', false)
             ->assertSee(Storage::disk('public')->url($image))
             ->assertSee(asset('images/company/production.webp'));
 

@@ -13,6 +13,7 @@ class StorefrontSetting extends Model
         return [
             'production_title' => $this->production_title ?? config('company.production.title'),
             'production_description' => $this->production_description ?? config('company.production.description'),
+            'production_description_html' => $this->production_description_html,
         ];
     }
 

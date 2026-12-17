@@ -6,6 +6,7 @@ use App\Filament\Forms\SiteImageUpload;
 use App\Filament\Schemas\CompanyPageForm;
 use App\Models\StorefrontSetting;
 use App\Services\StorefrontFeatures;
+use App\Support\CompanyCopy;
 use BackedEnum;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\Toggle;
@@ -45,8 +46,17 @@ class ShopSettings extends Page
         abort_unless(static::canAccess(), 403);
         $this->form->fill($features->values());
         $settings = $features->settings();
-        $this->productionForm->fill($settings->companyProduction());
-        $this->companyForm->fill($settings->companyPage());
+        $production = $settings->companyProduction();
+        $production['production_description'] = CompanyCopy::html($production['production_description'], $production['production_description_html']);
+        unset($production['production_description_html']);
+        $this->productionForm->fill($production);
+
+        $company = $settings->companyPage();
+        $company['intro'] = CompanyCopy::html($company['intro'], $company['intro_html'] ?? null);
+        foreach (['hiberg', 'sia'] as $brand) {
+            $company[$brand]['description'] = CompanyCopy::html($company[$brand]['description'], $company[$brand]['description_html'] ?? null);
+        }
+        $this->companyForm->fill($company);
         $this->brandingForm->fill($settings->only(['logo_path', 'favicon_path']));
     }
 
@@ -104,8 +114,7 @@ class ShopSettings extends Page
             Section::make('Описание производства')
                 ->schema([
                     Textarea::make('production_title')->label('Заголовок')->rows(2)->required()->maxLength(255),
-                    Textarea::make('production_description')->label('Текст')->rows(7)->required()->maxLength(10000)
-                        ->helperText('Начинайте новый абзац с новой строки.'),
+                    CompanyPageForm::copy('production_description', 'Текст о производстве', 10000),
                 ]),
         ])->statePath('productionData');
     }
@@ -114,11 +123,13 @@ class ShopSettings extends Page
     {
         abort_unless(static::canAccess(), 403);
         $data = $this->productionForm->getState();
+        $data['production_description_html'] = $data['production_description'];
+        $data['production_description'] = CompanyCopy::text($data['production_description_html']);
 
         StorefrontSetting::upsert(
             [['id' => 1, 'sales_enabled' => false, 'business_enabled' => false, ...$data]],
             ['id'],
-            ['production_title', 'production_description'],
+            ['production_title', 'production_description', 'production_description_html'],
         );
 
         Notification::make()->title('Описание производства сохранено')->success()->send();
@@ -133,6 +144,12 @@ class ShopSettings extends Page
     {
         abort_unless(static::canAccess(), 403);
         $data = $this->companyForm->getState();
+        $data['intro_html'] = $data['intro'];
+        $data['intro'] = CompanyCopy::text($data['intro_html']);
+        foreach (['hiberg', 'sia'] as $brand) {
+            $data[$brand]['description_html'] = $data[$brand]['description'];
+            $data[$brand]['description'] = CompanyCopy::text($data[$brand]['description_html']);
+        }
 
         StorefrontSetting::upsert(
             [[
